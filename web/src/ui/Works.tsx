@@ -8,7 +8,7 @@ import { getWorkDoc } from '../data/workDocs'
 
 const EASE = [0.22, 1, 0.36, 1]
 
-// 极简清单的一行：作品名靠左、数据(播放量/标签)靠右、发丝线分隔；整行可点开全屏详情
+// Riga dell'elenco minimalista: nome a sinistra, dati (visualizzazioni/tag) a destra, separati da linea sottile; l'intera riga apre il dettaglio a schermo intero
 function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkListItem) => void }) {
   const hasMeta = item.meta || (item.tags && item.tags.length)
   return (
@@ -31,7 +31,7 @@ function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkLis
   )
 }
 
-// 一张全高板块卡：左侧整高配图，右侧文字（编号 + 标题 + 清单）
+// Card sezione a tutta altezza: immagine a tutta altezza a sinistra, testo a destra (numero + titolo + elenco)
 function SectionCard({
   section,
   data,
@@ -64,7 +64,7 @@ function SectionCard({
   )
 }
 
-// 板块内的作品清单（items 扁平 / groups 分组 / awards · footer 底部小字）
+// Elenco lavori nella sezione (items piatti / groups raggruppati / awards · footer in basso)
 function SectionWorks({
   section,
   data,
@@ -111,8 +111,8 @@ function SectionWorks({
   )
 }
 
-// 全屏沉浸详情：渲染该作品的 md（banner + 标题 + markdown 正文 + 外链）；
-// 无 md 时回退到占位 banner + meta/标签简介
+// Dettaglio immersivo a schermo intero: renderizza il md del lavoro (banner + titolo + corpo markdown + link esterno);
+// senza md ricade su banner segnaposto + descrizione da meta/tag
 function WorkDetail({
   item,
   data,
@@ -126,10 +126,10 @@ function WorkDetail({
   const doc = getWorkDoc(item.slug)
   const title = (doc && doc.title) || item.name
   const banner = doc && doc.banner
-  // 有 md 详情时展示完整信息；无 md 时详情页只保留标题 + 统一占位文案
+  // Con md mostra le informazioni complete; senza md la pagina dettaglio mantiene solo titolo + testo segnaposto uniforme
   const link = doc ? doc.link || item.link : null
   const tags = doc ? doc.tags || item.tags : null
-  // 副标题不含年份；标签单独做 badge 展示
+  // Il sottotitolo non include l'anno; i tag sono mostrati separatamente come badge
   const sub = doc ? [item.meta, doc.role].filter(Boolean).join('  ·  ') : ''
 
   return (
@@ -185,7 +185,7 @@ function WorkDetail({
               </ReactMarkdown>
             </div>
           ) : (
-            // 无 md：演示详情页支持的组件 —— 介绍文本 + 图片/视频占位 + 跳转按钮
+            // Senza md: dimostra i componenti supportati dalla pagina dettaglio — testo introduttivo + segnaposto immagine/video + pulsante di collegamento
             <>
               <p className="wk-detail-desc">{data.detailPlaceholder}</p>
               <div className="wk-detail-ph-img" aria-hidden="true">
@@ -218,9 +218,9 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
   const sections = data.sections
   const count = sections.length
 
-  const [active, setActive] = useState<WorkListItem | null>(null) // 当前打开详情的作品 item
+  const [active, setActive] = useState<WorkListItem | null>(null) // Lavoro attualmente aperto nel dettaglio
 
-  // 竖滚 pin 转横移：测量整排卡片的实际可横移距离（px），竖滚进度 → 横移
+  // Pin scorrimento verticale convertito in traslazione orizzontale: misura la distanza effettiva di scorrimento orizzontale dell'intera fila di card (px), progresso verticale → traslazione orizzontale
   const galleryRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
@@ -228,7 +228,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
     offset: ['start start', 'end end'],
   })
 
-  // track 实际宽度 - 视口宽 = 需要横移的距离；随尺寸/语言变化重测
+  // Larghezza effettiva track - larghezza viewport = distanza da traslare orizzontalmente; rimisurata al cambio di dimensioni/lingua
   const [scrollRange, setScrollRange] = useState(0)
   useEffect(() => {
     const el = trackRef.current
@@ -244,12 +244,12 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
     }
   }, [count, lang])
 
-  // px 数值插值（比 vw 字符串更顺）；竖滚行程与横移 1:1
+  // Interpolazione numerica in px (più fluida delle stringhe vw); corsa verticale e traslazione orizzontale 1:1
   const x = useTransform(scrollYProgress, [0, 1], [0, -scrollRange])
-  // 横移到底时「继续下滑」提示渐隐
+  // Il suggerimento «Continua a scorrere» sfuma quando si arriva in fondo alla traslazione orizzontale
   const hintOpacity = useTransform(scrollYProgress, [0.85, 1], [1, 0])
 
-  // 详情打开时锁滚动 + ESC 关闭
+  // Blocca lo scorrimento quando il dettaglio è aperto + chiusura con ESC
   useEffect(() => {
     if (!active) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setActive(null)

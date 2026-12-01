@@ -10,7 +10,7 @@ import LoadingScreen from './ui/LoadingScreen'
 import { useStore } from './store'
 
 function Backdrop() {
-  // 点击空白处收起详情
+  // Clicca nello spazio vuoto per chiudere i dettagli
   const setActive = useStore((s) => s.setActive)
   return (
     <mesh position={[0, 0, -40]} onClick={() => setActive(null)}>
@@ -32,7 +32,7 @@ const COPY = {
   zh: {
     title: 'About Sen',
     paragraphs: [
-      '我是 Sen——一个游走在代码与艺术之间的创意技术人。我常年和 Coding、创意、有趣的交互 & 设计、CG 创作等打交道，喜欢研究并组合不同领域的技能，来创造并探索更多可能性。',
+      'Sono Sen — un creative technologist che vive tra codice e arte. Lavoro quotidianamente con coding, creatività, interazioni e design originali e creazione CG; amo studiare e combinare competenze di ambiti diversi per creare ed esplorare nuove possibilità.',
     ],
   },
 }
@@ -40,16 +40,16 @@ const COPY = {
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
-  // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
+  // Punto d'inizio anticipato: inizia quando la cima di about è al 60% del viewport (offset[0] progresso 0), arriva in cima a progresso 1
   const { scrollYProgress } = useScroll({
     target: aboutRef,
     offset: ['start 0.6', 'start start'],
   })
-  // 透明度在 about 顶部升到约 30vh 时归 0：起点 60%→进度 p 时顶部在 0.6×(1−p)，
-  // 令 =0.3 解得 p=0.5，故 opacity 区间 [0, 0.5]
+  // L'opacità scende a 0 quando la cima di about sale a circa 30vh: inizio 60%→a progresso p la cima è a 0.6×(1−p),
+  // ponendo =0.3 si ottiene p=0.5, quindi intervallo opacity [0, 0.5]
   const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
-  // 视差：标题上升更快、字距随滚动拉开；正文上升慢一点
+  // Parallasse: il titolo sale più velocemente e il letter-spacing si allarga allo scorrimento; il corpo sale più lentamente
   const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
   const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
   const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
@@ -61,7 +61,7 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
         ref={aboutRef}
         style={{ filter: blur, opacity }}
       >
-        {/* 入场动画放内层，避免其 fill 锁住 opacity 覆盖外层滚动 opacity */}
+        {/* Animazione d'ingresso sul livello interno per evitare che il suo fill blocchi l'opacity dello scorrimento esterno */}
         <div className="about-intro">
           <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
             {title}
@@ -74,7 +74,7 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
         </div>
       </motion.div>
       <motion.div className="scroll-cue" style={{ opacity: cueOpacity }} aria-hidden="true">
-        <span className="scroll-cue-label">{lang === 'en' ? 'SCROLL' : '向下滚动'}</span>
+        <span className="scroll-cue-label">{lang === 'en' ? 'SCROLL' : 'SCORRI GIÙ'}</span>
         <span className="scroll-cue-track">
           <span className="scroll-cue-dot" />
         </span>
@@ -85,8 +85,8 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
 
 function LangToggle({ lang, onToggle }: { lang: Lang; onToggle: () => void }) {
   return (
-    <button className="lang-toggle" onClick={onToggle} aria-label="切换语言 / Switch language">
-      {lang === 'en' ? '中文' : 'EN'}
+    <button className="lang-toggle" onClick={onToggle} aria-label="Cambia lingua / Switch language">
+      {lang === 'en' ? 'IT' : 'EN'}
     </button>
   )
 }
@@ -94,7 +94,7 @@ function LangToggle({ lang, onToggle }: { lang: Lang; onToggle: () => void }) {
 export default function App() {
   const [lang, setLang] = useState<Lang>('zh')
   const { scrollY } = useScroll()
-  // 作品区蒙层：以作品区顶部从视口底进入到视口中部的进度，驱动 3D 渐暗 + 模糊
+  // Livello sezione lavori: usa l'avanzamento della cima della sezione dal fondo al centro del viewport per guidare oscuramento + sfocatura 3D
   const worksRef = useRef(null)
   const { scrollYProgress: worksProgress } = useScroll({
     target: worksRef,
@@ -103,27 +103,27 @@ export default function App() {
   const fogBg = useTransform(
     worksProgress,
     [0, 1],
-    ['rgba(8, 11, 18, 0)', 'rgba(8, 11, 18, 0.41)'] // 压暗减半（原 0.82）
+    ['rgba(8, 11, 18, 0)', 'rgba(8, 11, 18, 0.41)'] // Oscuramento dimezzato (originale 0.82)
   )
   const fogBlur = useTransform(worksProgress, [0, 1], ['blur(0px)', 'blur(10px)'])
-  // 滚动渐暗：离开首屏后压暗 3D 场景，保证履历文字可读
+  // Oscuramento allo scorrimento: lascia la prima schermata e oscura la scena 3D per garantire la leggibilità del curriculum
   const scrimOpacity = useTransform(scrollY, [0, 520], [0, 0.4])
-  // 首屏滚动提示随之淡出
+  // Il suggerimento di scorrimento della prima schermata sfuma di conseguenza
   const cueOpacity = useTransform(scrollY, [0, 160], [1, 0])
-  // 首屏底部渐变底色：开始滑动后淡出
+  // Sfondo sfumato inferiore della prima schermata: sfuma dopo aver iniziato a scorrere
   const heroGradientOpacity = useTransform(scrollY, [0, 240], [1, 0])
-  // 磨砂右轨：进入履历区后淡入（首屏不磨砂）
+  // Binario destro satinato: appare entrando nella sezione curriculum (niente satinatura nella prima schermata)
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800
   const railOpacity = useTransform(scrollY, [vh * 0.5, vh * 1.1], [0, 1])
-  // 首屏装饰画框/角标：滚动后淡出
+  // Cornice decorativa/angoli della prima schermata: sfuma allo scorrimento
   const heroChromeOpacity = useTransform(scrollY, [0, 280], [1, 0])
 
   return (
     <>
-      {/* 加载遮罩：模型全部加载完成前覆盖全屏，完成后淡出 */}
+      {/* Overlay di caricamento: copre lo schermo intero finché tutti i modelli non sono caricati, poi sfuma */}
       <LoadingScreen />
 
-      {/* 固定的 3D 背景 */}
+      {/* Sfondo 3D fisso */}
       <div className="scene-bg">
         <Canvas
           shadows={{ type: THREE.PCFShadowMap }}
@@ -139,30 +139,30 @@ export default function App() {
         </Canvas>
       </div>
 
-      {/* 滚动渐暗蒙层 */}
+      {/* Livello di oscuramento allo scorrimento */}
       <motion.div className="scrim" style={{ opacity: scrimOpacity }} aria-hidden="true" />
 
-      {/* 作品区固定蒙层：仅压暗（减半），模糊先注释掉 */}
+      {/* Livello fisso sezione lavori: solo oscuramento (dimezzato), sfocatura commentata per ora */}
       <motion.div
         className="stage-fog"
         style={{ background: fogBg /* , backdropFilter: fogBlur, WebkitBackdropFilter: fogBlur */ }}
         aria-hidden="true"
       />
 
-      {/* 固定磨砂右轨（进入履历区淡入） */}
+      {/* Binario destro satinato fisso (appare entrando nella sezione curriculum) */}
       <motion.div className="glass-rail" style={{ opacity: railOpacity }} aria-hidden="true" />
 
-      {/* 首屏底部渐变底色，滚动后淡出 —— 暂时注释查看效果 */}
+      {/* Sfondo sfumato inferiore prima schermata, sfuma allo scorrimento — commentato temporaneamente per verificare effetto */}
       {/* <motion.div
         className="hero-gradient"
         style={{ opacity: heroGradientOpacity }}
         aria-hidden="true"
       /> */}
 
-      {/* 中英切换暂时隐藏，默认中文 */}
+      {/* Selettore lingua temporaneamente nascosto, predefinito italiano */}
       {/* <LangToggle lang={lang} onToggle={() => setLang((l) => (l === 'en' ? 'zh' : 'en'))} /> */}
 
-      {/* 首屏装饰：发丝内框 + 四角定位标 + 角标元数据（随滚动淡出） */}
+      {/* Decorazione prima schermata: cornice interna sottile + marcatori ai 4 angoli + metadati negli angoli (sfuma allo scorrimento) */}
       <motion.div className="hero-chrome" style={{ opacity: heroChromeOpacity }} aria-hidden="true">
         <div className="hero-frame" />
         <span className="hero-mark tl">+</span>
@@ -170,7 +170,7 @@ export default function App() {
         <span className="hero-mark bl">+</span>
         <span className="hero-mark br">+</span>
         <div className="hero-meta hm-tl">
-          <span className="hm-name">Sen Zheng 郑越升</span>
+          <span className="hm-name">Sen Zheng</span>
           <span>Creative Technologist</span>
         </div>
         <div className="hero-meta hm-tr">Portfolio — 2026</div>
@@ -178,10 +178,10 @@ export default function App() {
         <div className="hero-meta hm-right">Based in Shenzhen</div>
       </motion.div>
 
-      {/* 全屏胶片噪点蒙层（multiply 混合） */}
+      {/* Livello grana pellicola a schermo intero (fusione multiply) */}
       <NoiseOverlay />
 
-      {/* 可滚动内容 */}
+      {/* Contenuto scorrevole */}
       <main className="content">
         <Hero lang={lang} cueOpacity={cueOpacity} />
         <Resume lang={lang} />

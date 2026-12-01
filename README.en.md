@@ -19,7 +19,7 @@
   <a href="#tutorials">Tutorials</a> |
   <a href="#deploy">Deploy</a> |
   <a href="#source-vs-no-code">Source vs No-Code</a> |
-  <a href="README.md">简体中文</a>
+  <a href="README.md">Italiano</a>
 </p>
 
 <p align="center">

@@ -1,13 +1,13 @@
-# 仓库根级忽略（前端应用自身的忽略规则见 web/.gitignore）
+# Regole di esclusione alla radice del repository (per quelle dell'app front-end vedi web/.gitignore)
 
-# 系统 / 编辑器
+# Sistema / Editor
 .DS_Store
 *.log
 
-# 本地工具与部署产物（含本地路径/服务器信息，不入库）
+# Strumenti locali e artefatti di deploy (contengono percorsi locali/info server, esclusi dal repository)
 .claude/
 deploy/
 
-# Blender 自动备份
+# Backup automatici di Blender
 *.blend1
 *.blend2

@@ -14,7 +14,7 @@
 
 html {
   scroll-behavior: smooth;
-  /* 禁用触底/触顶橡皮筋回弹：必须落在根滚动元素 html 上才在各浏览器可靠生效 */
+  /* Disabilita il rimbalzo elastico (overscroll) in alto/basso: deve essere applicato all'elemento root html per funzionare in modo affidabile su tutti i browser */
   overscroll-behavior: none;
 }
 
@@ -29,7 +29,7 @@ body,
 
 body {
   overflow-x: hidden;
-  /* 与 html 一致，双保险禁用橡皮筋回弹：滚到作品集最后一屏时不再被上移又弹回，紧贴底部 */
+  /* Coerente con html, doppia sicurezza per disabilitare il rimbalzo: arrivati all'ultima schermata del portfolio non rimbalza più, resta aderente al fondo */
   overscroll-behavior: none;
 }
 
@@ -37,12 +37,12 @@ canvas {
   display: block;
 }
 
-/* ---------- 固定 3D 背景 + 滚动渐暗 + 内容层 ---------- */
+/* ---------- Sfondo 3D fisso + oscuramento allo scorrimento + livello contenuti ---------- */
 .scene-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
-  pointer-events: none; /* 事件穿透，滚动与视差互不干扰 */
+  pointer-events: none; /* Pass-through degli eventi, scorrimento e parallasse non interferiscono */
 }
 
 .scene-bg canvas {
@@ -55,8 +55,8 @@ canvas {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  /* 仅右侧（时间轴所在）压暗，向左平滑渐隐。
-     配合 framer 上限 0.4：时间轴左缘 alpha≈0.75(→0.3)、右侧 1.0(→0.4) */
+  /* Oscura solo il lato destro (dove si trova la timeline), sfumando dolcemente verso sinistra.
+     In combinazione con il limite framer 0.4: bordo sinistro timeline alpha≈0.75(→0.3), destro 1.0(→0.4) */
   background: linear-gradient(
     to right,
     rgba(10, 14, 22, 0) 20%,
@@ -70,8 +70,8 @@ canvas {
   z-index: 10;
 }
 
-/* 固定磨砂右轨：上/右/下溢出屏幕外（无可见边），仅左缘柔化淡入场景；
-   blur 取背后的场景，文字在 .content(z10) 之上保持清晰 */
+/* Binario destro fisso satinato: deborda fuori schermo in alto/destra/basso (nessun bordo visibile), solo il bordo sinistro sfuma nella scena;
+   il blur cattura la scena dietro, il testo sopra .content(z10) rimane nitido */
 .glass-rail {
   position: fixed;
   top: -2px;
@@ -87,18 +87,18 @@ canvas {
   mask: linear-gradient(to right, transparent 0%, #000 46%);
 }
 
-/* ---------- 首屏 ---------- */
+/* ---------- Prima schermata (Hero) ---------- */
 .hero {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  /* 标题正文略下移 */
+  /* Titolo e corpo leggermente spostati in basso */
   padding-bottom: 6vh;
 }
 
-/* 首屏底部渐变底色（滚动后由 framer 控制淡出） */
+/* Sfondo sfumato inferiore della prima schermata (dissolvenza controllata da framer allo scorrimento) */
 .hero-gradient {
   position: fixed;
   left: 0;
@@ -107,7 +107,7 @@ canvas {
   height: 35vh;
   z-index: 2;
   pointer-events: none;
-  /* 深墨绿；底部(100vh)alpha 0.5，向上到 65vh 处淡为 0（底部 35vh 渐隐带） */
+  /* Verde scuro profondo; in basso (100vh) alpha 0.5, sfuma a 0 salendo verso 65vh (fascia di dissolvenza inferiore di 35vh) */
   background: linear-gradient(to top, rgba(9, 33, 22, 0.5) 0%, rgba(9, 33, 22, 0) 100%);
 }
 
@@ -128,7 +128,7 @@ canvas {
   animation: cueLabelPulse 2.4s ease-in-out infinite;
 }
 
-/* 竖向轨道 + 循环向下流动的光点 */
+/* Binario verticale + punto luminoso che scorre ciclicamente verso il basso */
 .scroll-cue-track {
   position: relative;
   width: 1px;
@@ -177,7 +177,7 @@ canvas {
   }
 }
 
-/* ---------- 首屏装饰画框 + 角标元数据 ---------- */
+/* ---------- Cornice decorativa prima schermata + metadati negli angoli ---------- */
 .hero-chrome {
   --m: clamp(16px, 2.4vh, 30px);
   position: fixed;
@@ -187,14 +187,14 @@ canvas {
   font-family: 'Helvetica Neue', 'Chiron GoRound TC', 'PingFang SC', system-ui, sans-serif;
 }
 
-/* 发丝内框 */
+/* Cornice interna sottile */
 .hero-frame {
   position: absolute;
   inset: var(--m);
   border: 1px solid rgba(244, 241, 234, 0.1);
 }
 
-/* 四角定位标 “+” */
+/* Marcatori di posizionamento ai quattro angoli "+" */
 .hero-mark {
   position: absolute;
   font-size: 13px;
@@ -222,7 +222,7 @@ canvas {
   transform: translate(50%, 50%);
 }
 
-/* 角标元数据小字 */
+/* Testo piccolo dei metadati negli angoli */
 .hero-meta {
   position: absolute;
   font-size: clamp(9px, 0.9vw, 11px);
@@ -258,20 +258,20 @@ canvas {
   letter-spacing: 0.3em;
 }
 
-/* 窄屏隐藏侧边竖排，避免拥挤 */
+/* Nasconde il testo verticale laterale su schermi stretti per evitare affollamento */
 @media (max-width: 640px) {
   .hm-right {
     display: none;
   }
 }
 
-/* ---------- About 叠层（标题 Rancho + 正文 Cormorant Upright） ---------- */
+/* ---------- Overlay About (titolo Rancho + corpo Cormorant Upright) ---------- */
 .about {
   text-align: center;
   pointer-events: none;
   padding: 0 24px;
 }
-/* 入场动画放内层：其 fill:both 只锁内层 opacity，不影响外层滚动 opacity */
+/* Animazione d'ingresso sul livello interno: fill:both blocca solo l'opacity interna, senza influenzare l'opacity dello scorrimento esterno */
 .about-intro {
   animation: fadeDown 1.8s ease both;
 }
@@ -296,7 +296,7 @@ canvas {
   color: var(--ink);
 }
 
-/* 正文内 ZOOOP 链接：容器是 pointer-events:none，链接需单独开启可点 */
+/* Link ZOOOP nel testo: il contenitore ha pointer-events:none, il link va riabilitato singolarmente per essere cliccabile */
 .about-link {
   pointer-events: auto;
   color: inherit;
@@ -310,7 +310,7 @@ canvas {
   border-bottom-color: #ffd9b3;
 }
 
-/* 中文正文：拉丁衬线字体不含汉字，切到系统中文字体并放大行距 */
+/* Testo cinese: i font serif latini non contengono ideogrammi, passa al font cinese di sistema e aumenta l'interlinea */
 .about[lang='zh'] .about-body {
   font-family: 'Chiron GoRound TC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-weight: 400;
@@ -319,7 +319,7 @@ canvas {
   letter-spacing: 0.02em;
 }
 
-/* ---------- 右上角中英切换 ---------- */
+/* ---------- Selettore lingua in alto a destra ---------- */
 .lang-toggle {
   position: fixed;
   top: 16px;
@@ -346,14 +346,14 @@ canvas {
   border-color: rgba(244, 241, 234, 0.3);
 }
 
-/* ---------- 履历时间轴 ---------- */
+/* ---------- Timeline del curriculum ---------- */
 .resume {
-  /* 正文与 resume 间距拉大约一倍 */
+  /* Raddoppia circa la spaziatura tra corpo e resume */
   padding: 20vh 24px 20vh;
 }
 
 .resume-title {
-  /* 与时间轴同宽同位，左对齐（标题左边缘对齐时间轴左边缘） */
+  /* Stessa larghezza e posizione della timeline, allineato a sinistra (bordo sinistro del titolo allineato al bordo sinistro della timeline) */
   width: min(480px, 90vw);
   margin: 0 6vw 0 auto;
   text-align: left;
@@ -367,11 +367,11 @@ canvas {
 .timeline {
   position: relative;
   width: min(480px, 90vw);
-  /* 靠右排布：左侧留给 3D 模型，时间轴贴画面右侧 */
+  /* Disposizione a destra: spazio a sinistra per il modello 3D, timeline aderente al lato destro */
   margin: 8vh 6vw 0 auto;
 }
 
-/* 竖向时间线 */
+/* Linea temporale verticale */
 .timeline::before {
   content: '';
   position: absolute;
@@ -385,13 +385,13 @@ canvas {
 .tl-entry {
   position: relative;
   padding-left: 34px;
-  /* 拉长节点间距：每条履历约占一屏，便于相机随滚动依次聚焦对应锚点 */
+  /* Aumenta la spaziatura tra i nodi: ogni voce occupa circa una schermata, così la camera mette a fuoco in sequenza i relativi ancoraggi allo scorrimento */
   padding-bottom: 46vh;
 }
 
 .tl-entry:last-child {
-  /* 末条（zooop）尾部空间：与 .resume 底部 padding 合计约 70vh，
-     使滚到底时末条顶部正好停在视口 30vh（NODE_LINE）处、动画走满第 250 帧 */
+  /* Spazio finale dell'ultima voce (zooop): insieme al padding inferiore di .resume somma circa 70vh,
+     così scorrendo fino in fondo la cima dell'ultima voce si ferma esattamente a 30vh (NODE_LINE) e l'animazione raggiunge il frame 250 */
   padding-bottom: 38vh;
 }
 
@@ -427,7 +427,7 @@ canvas {
   color: var(--ink);
 }
 
-/* HOTSAR / 坏打印机 logo：黑色线稿放在米色卡片上，保证可见且保留品牌原色 */
+/* Logo HOTSAR / Bad Printer: tratto nero su card beige, garantisce visibilità e preserva i colori originali del brand */
 .tl-logo-chip {
   flex: none;
   display: inline-flex;
@@ -489,7 +489,7 @@ canvas {
   color: var(--ink);
 }
 
-/* 自媒体头像 logo */
+/* Logo avatar social media */
 .tl-group-logo {
   flex: none;
   width: 36px;
@@ -513,7 +513,7 @@ canvas {
   color: var(--muted);
 }
 
-/* 平台 logo 一排 */
+/* Fila di loghi delle piattaforme */
 .tl-logos {
   display: flex;
   gap: 12px;
@@ -546,7 +546,7 @@ canvas {
   transform: translateY(-2px);
 }
 
-/* ZOOOP 动态 logo */
+/* Logo dinamico ZOOOP */
 .zooop-logo-link {
   pointer-events: auto;
   display: inline-flex;
@@ -564,13 +564,13 @@ canvas {
   width: auto;
 }
 
-/* 中文履历：行距放宽一点更耐读 */
+/* Curriculum in cinese: interlinea leggermente più ampia per migliore leggibilità */
 .resume[lang='zh'] .tl-points li,
 .resume[lang='zh'] .tl-role {
   line-height: 1.75;
 }
 
-/* ---------- 顶部署名小字 ---------- */
+/* ---------- Firma in alto ---------- */
 .credit {
   position: fixed;
   top: 22px;
@@ -583,7 +583,7 @@ canvas {
   z-index: 11;
   pointer-events: none;
   white-space: nowrap;
-  /* 用 flex 居中而非 translateX：fadeDown 会改写 transform，避免抢占导致右偏 */
+  /* Centra con flex invece di translateX: fadeDown sovrascrive transform, evita conflitti che causano spostamento a destra */
   animation: fadeDown 1.9s ease both;
 }
 
@@ -593,7 +593,7 @@ canvas {
   letter-spacing: 0.38em;
   text-transform: uppercase;
   color: var(--muted);
-  /* 抵消尾随字距，保证整体视觉居中 */
+  /* Compensa il letter-spacing finale per garantire centratura visiva */
   margin-right: -0.38em;
 }
 
@@ -609,11 +609,11 @@ canvas {
   font-weight: 400;
   letter-spacing: 0.18em;
   color: var(--ink);
-  /* 抵消尾随字距，保证整体视觉居中 */
+  /* Compensa il letter-spacing finale per garantire centratura visiva */
   margin-right: -0.18em;
 }
 
-/* ---------- 入场标题 ---------- */
+/* ---------- Titolo d'ingresso ---------- */
 .intro {
   position: fixed;
   top: 8vh;
@@ -648,7 +648,7 @@ canvas {
   letter-spacing: 0.06em;
 }
 
-/* ---------- 详情面板 ---------- */
+/* ---------- Pannello dettagli ---------- */
 .detail {
   position: fixed;
   top: 0;
@@ -777,7 +777,7 @@ canvas {
   opacity: 0.9;
 }
 
-/* ---------- 提示 / 角标 ---------- */
+/* ---------- Suggerimenti / Badge ---------- */
 .hint {
   position: fixed;
   bottom: 28px;
@@ -825,16 +825,16 @@ canvas {
   }
 }
 
-/* ---------- 作品集：编辑式索引 + 全屏接管 ---------- */
+/* ---------- Portfolio: indice editoriale + vista a schermo intero ---------- */
 .works {
   position: relative;
   z-index: 10;
-  /* 横向滑动画廊：竖滚 pin 转横移；暗色由固定 .stage-fog 蒙层随滚动渐暗+模糊 3D */
+  /* Galleria a scorrimento orizzontale: pin allo scorrimento verticale convertito in traslazione orizzontale; oscuramento gestito dal livello fisso .stage-fog che oscura+sfoca il 3D allo scorrimento */
   --wk-card-w: min(880px, 78vw);
 }
 
-/* 固定在 3D 之上的蒙层：进入作品区时随滚动逐渐变暗 + 模糊背景，
-   位于 canvas 之上、内容(.content z10)之下，故只虚化 3D、不影响文字 */
+/* Livello fisso sopra il 3D: entrando nella sezione lavori oscura gradualmente + sfoca lo sfondo allo scorrimento,
+   posizionato sopra il canvas e sotto i contenuti (.content z10), quindi sfoca solo il 3D senza influenzare il testo */
 .stage-fog {
   position: fixed;
   inset: 0;
@@ -846,7 +846,7 @@ canvas {
   position: relative;
 }
 
-/* sticky 钉住一屏，内部 track 随竖滚横移 */
+/* sticky fissa una schermata, il track interno trasla orizzontalmente allo scorrimento verticale */
 .wk-gallery-sticky {
   position: sticky;
   top: 0;
@@ -860,15 +860,15 @@ canvas {
   display: flex;
   align-items: stretch;
   height: 100%;
-  /* 板块间无 gap，边到边相连 */
-  /* 起始整排推到视口右缘外：左留白 = 一整屏，滚动时卡片从右侧依次滑入 */
+  /* Nessun gap tra le sezioni, collegate bordo a bordo */
+  /* Spinge l'intera fila iniziale fuori dal bordo destro del viewport: spazio a sinistra = un'intera schermata, allo scorrimento le card entrano in sequenza da destra */
   padding-left: 100vw;
   padding-right: 0;
   will-change: transform;
 }
 
-/* 全高板块：单栏（编号 + 标题 + 作品清单）。
-   标题固定在顶部偏下同一高度（flex-start，不随清单长短漂移） */
+/* Sezione a tutta altezza: colonna singola (numero + titolo + elenco lavori).
+   Titolo fissato alla stessa altezza in alto (flex-start, non si sposta in base alla lunghezza dell'elenco) */
 .wk-card {
   flex: none;
   display: flex;
@@ -878,10 +878,10 @@ canvas {
   width: var(--wk-card-w);
   height: 100%;
   padding: clamp(56px, 11vh, 132px) clamp(40px, 5vw, 76px) clamp(40px, 7vh, 80px);
-  /* 去圆角，相邻处以左边框作分隔 */
+  /* Rimuove i bordi arrotondati, separa le sezioni adiacenti con il bordo sinistro */
   border: none;
   border-left: 1px solid var(--line);
-  /* 不透明实底（无 backdrop-filter）：横移时不实时模糊背景，避免卡顿 */
+  /* Sfondo solido opaco (senza backdrop-filter): evita sfocatura in tempo reale durante lo scorrimento orizzontale per prevenire scatti */
   background: rgba(13, 17, 25, 0.66);
   color: var(--ink);
   text-align: left;
@@ -890,7 +890,7 @@ canvas {
   border-right: 1px solid var(--line);
 }
 
-/* 小横图：右侧错落（align-self 右对齐 + 内缩留白），不抢主体 */
+/* Piccola immagine orizzontale: sfalsata a destra (align-self a destra + margine interno), non ruba la scena al soggetto principale */
 .wk-card-cover {
   position: relative;
   flex: none;
@@ -952,13 +952,13 @@ canvas {
   color: var(--muted);
 }
 
-/* 卡内清单区：超高时内部不滚动（避免与横移抢滚轮），靠字号/留白容纳 */
+/* Area elenco nella card: se troppo alta non scorre internamente (evita conflitti di rotella con lo scorrimento orizzontale), si adatta tramite font-size/spaziatura */
 .wk-card-body {
   flex: none;
 }
 
 
-/* 画廊角标题 / 进度点 / 提示 */
+/* Titolo d'angolo galleria / punti di avanzamento / suggerimenti */
 .wk-gallery-title {
   position: absolute;
   top: clamp(16px, 4vh, 40px);
@@ -972,7 +972,7 @@ canvas {
   pointer-events: none;
 }
 
-/* 横移进度条（motion scaleX 驱动，无重渲染） */
+/* Barra di avanzamento orizzontale (guidata da motion scaleX, nessun re-render) */
 .wk-progress {
   position: absolute;
   bottom: clamp(22px, 5vh, 50px);
@@ -1006,7 +1006,7 @@ canvas {
   pointer-events: none;
 }
 
-/* 极简清单 */
+/* Elenco minimalista */
 .wk-list {
   list-style: none;
   margin: 0;
@@ -1019,7 +1019,7 @@ canvas {
   border-bottom: none;
 }
 
-/* 整行按钮：名靠左、数据靠右；hover 暖色微缩进 */
+/* Pulsante a riga intera: nome a sinistra, dati a destra; hover con leggero rientro caldo */
 .wk-line-btn {
   display: flex;
   align-items: baseline;
@@ -1054,7 +1054,7 @@ canvas {
   color: #ffd9b3;
 }
 
-/* 右侧数据：播放量(暖色) + 标签(弱化)，以 · 连排 */
+/* Dati a destra: visualizzazioni (colore caldo) + tag (attenuato), uniti da · */
 .wk-line-meta {
   flex: none;
   display: flex;
@@ -1084,7 +1084,7 @@ canvas {
   color: rgba(244, 241, 234, 0.3);
 }
 
-/* 分组（其他板块）：小标题 + 同款清单 */
+/* Gruppi (altre sezioni): sottotitolo + stesso elenco */
 .wk-sub {
   margin-top: clamp(28px, 4vh, 44px);
 }
@@ -1099,7 +1099,7 @@ canvas {
   margin-bottom: 6px;
 }
 
-/* 底部小字：奖项 / 技术 */
+/* Testo piccolo in basso: premi / tecnologie */
 .wk-foot {
   margin-top: clamp(32px, 5vh, 56px);
   padding-top: clamp(20px, 3vh, 30px);
@@ -1127,12 +1127,12 @@ canvas {
   letter-spacing: 0.04em;
 }
 
-/* 中文作品区：行距放宽 */
+/* Sezione lavori in cinese: interlinea più ampia */
 .works[lang='zh'] .wk-line-name {
   line-height: 1.5;
 }
 
-/* ---------- 作品全屏沉浸详情 ---------- */
+/* ---------- Dettaglio immersivo a schermo intero del lavoro ---------- */
 .wk-detail-backdrop {
   position: fixed;
   inset: 0;
@@ -1146,18 +1146,18 @@ canvas {
   position: fixed;
   inset: clamp(16px, 5vh, 56px) clamp(16px, 6vw, 120px);
   z-index: 70;
-  /* 指定背景色 #1d2124（深炭蓝灰） */
+  /* Colore di sfondo specificato #1d2124 (grigio blu antracite scuro) */
   background: rgba(29, 33, 36, 0.98);
   border: 1px solid var(--line);
   border-radius: 20px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   box-shadow: 0 50px 140px rgba(0, 0, 0, 0.6);
-  /* 弱化滚动条（Firefox） */
+  /* Attenua la scrollbar (Firefox) */
   scrollbar-width: thin;
   scrollbar-color: rgba(244, 241, 234, 0.16) transparent;
 }
-/* 弱化滚动条（WebKit）：细、透明轨道、半透明圆角滑块，hover 略显 */
+/* Attenua la scrollbar (WebKit): sottile, traccia trasparente, cursore arrotondato semitrasparente, leggermente visibile in hover */
 .wk-detail::-webkit-scrollbar {
   width: 8px;
 }
@@ -1198,7 +1198,7 @@ canvas {
   transform: rotate(90deg);
 }
 
-/* 顶部 banner：图铺满；缺省时低饱和墨绿渐变占位 + 虚字 */
+/* Banner superiore: immagine a piena larghezza; in mancanza, segnaposto sfumato verde scuro desaturato + testo attenuato */
 .wk-detail-banner {
   position: relative;
   height: clamp(180px, 42vh, 460px);
@@ -1226,7 +1226,7 @@ canvas {
   letter-spacing: 0.02em;
 }
 
-/* 正文文章：居中窄栏，舒适阅读宽度 */
+/* Articolo principale: colonna stretta centrata, larghezza di lettura confortevole */
 .wk-detail-article {
   max-width: 760px;
   margin: 0 auto;
@@ -1271,7 +1271,7 @@ canvas {
   color: rgba(244, 241, 234, 0.8);
 }
 
-/* markdown 正文排版 */
+/* Tipografia del corpo markdown */
 .wk-md {
   font-size: clamp(14px, 1.4vw, 16px);
   line-height: 1.8;
@@ -1339,7 +1339,7 @@ canvas {
   background: rgba(255, 255, 255, 0.06);
 }
 
-/* 访问外链按钮 */
+/* Pulsante visita link esterno */
 .wk-detail-link {
   display: inline-flex;
   align-items: center;
@@ -1360,7 +1360,7 @@ canvas {
   gap: 0.9em;
 }
 
-/* 详情占位组件：开源版无 md 内容时，演示详情页支持的「图片/视频 + 跳转按钮」等组件 */
+/* Componente segnaposto dettaglio: nella versione open source senza contenuti md, dimostra i componenti supportati dalla pagina dettaglio (immagine/video + pulsante di collegamento, ecc.) */
 .wk-detail-ph-img {
   display: grid;
   place-items: center;
@@ -1394,7 +1394,7 @@ canvas {
   gap: 0.6em;
 }
 
-/* ---------- 加载遮罩：模型全部加载完成前覆盖全屏（进度环，无文字）---------- */
+/* ---------- Overlay di caricamento: copre lo schermo intero finché tutti i modelli non sono caricati (anello di progresso, senza testo) ---------- */
 .loading-screen {
   position: fixed;
   inset: 0;
@@ -1448,11 +1448,11 @@ canvas {
 }
 
 /* ==================================================================
-   移动端适配（≤640px）——置于文件末尾，确保覆盖前面同优先级的基础规则
+   Adattamento mobile (≤640px) — posizionato a fine file per garantire la sovrascrittura delle regole base con stessa priorità
    ================================================================== */
 @media (max-width: 640px) {
-  /* 3) 时间轴文案可读性：每条履历文字落在一块圆角深色半透卡片（tl-body）上，
-        与明亮杂乱的 3D 背景清晰分离；标题不在卡片内，单独加紧贴字缘的 1px 暗描边。 */
+  /* 3) Leggibilità testo timeline: ogni voce del curriculum poggia su una card scura semitrasparente arrotondata (tl-body),
+        chiaramente separata dallo sfondo 3D luminoso e complesso; il titolo è fuori dalla card, con un bordo scuro di 1px aderente ai caratteri. */
   .tl-body {
     background: rgba(10, 13, 20, 0.4);
     border-radius: 16px;
@@ -1462,14 +1462,14 @@ canvas {
     text-shadow: 0 0 1px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.6);
   }
 
-  /* 移动端文案满屏呈现，右侧磨砂玻璃轨无意义（只会糊掉半屏背景）：隐藏 */
+  /* Su mobile il testo occupa tutto lo schermo, il binario satinato destro non ha senso (sfoca solo metà sfondo): nascosto */
   .glass-rail {
     display: none;
   }
 
-  /* 2) 作品集：由「竖滚 pin + 横移」改为上下堆叠的普通滚动 */
+  /* 2) Portfolio: da "pin verticale + traslazione orizzontale" a normale scorrimento impilato verticalmente */
   .wk-gallery {
-    height: auto !important; /* 覆盖内联 calc(100vh + range) */
+    height: auto !important; /* Sovrascrive calc(100vh + range) inline */
   }
   .wk-gallery-sticky {
     position: static;
@@ -1480,8 +1480,8 @@ canvas {
   .wk-track {
     flex-direction: column;
     height: auto;
-    padding-left: 0; /* 取消右缘外整屏留白 */
-    transform: none !important; /* 覆盖 framer-motion 的 translateX */
+    padding-left: 0; /* Rimuove lo spazio di un'intera schermata fuori dal bordo destro */
+    transform: none !important; /* Sovrascrive translateX di framer-motion */
   }
   .wk-card {
     width: 100%;
@@ -1492,20 +1492,20 @@ canvas {
   .wk-card:last-child {
     border-right: none;
   }
-  /* 竖排下横移进度条 / 提示无意义 */
+  /* In verticale la barra di avanzamento orizzontale / suggerimenti non hanno senso */
   .wk-progress,
   .wk-hint {
     display: none;
   }
-  /* 画廊标题从 absolute 改为随内容排布，避免叠在首卡上；窄屏放大更醒目、
-     底部留白拉开与第一张卡的距离 */
+  /* Titolo galleria da absolute a flusso normale, evita sovrapposizione sulla prima card; più grande e visibile su schermi stretti,
+     spazio inferiore per distanziarlo dalla prima card */
   .wk-gallery-title {
     position: static;
     padding: clamp(16px, 4vh, 40px) clamp(24px, 6vw, 80px) clamp(20px, 5vh, 48px);
     font-size: clamp(28px, 8vw, 36px);
   }
 
-  /* 作品行：窄屏下标题与右侧数据(播放量/榜单)改为上下排，标题在上、数据在下 */
+  /* Riga lavoro: su schermi stretti titolo e dati a destra (visualizzazioni/classifiche) disposti verticalmente, titolo sopra e dati sotto */
   .wk-line-btn {
     flex-direction: column;
     align-items: flex-start;
@@ -1517,7 +1517,7 @@ canvas {
     text-align: left;
   }
 
-  /* 窄屏字号整体放大一档，作品文字更醒目 */
+  /* Su schermi stretti aumenta leggermente la dimensione del font per rendere il testo dei lavori più evidente */
   .wk-card-title {
     font-size: clamp(27px, 7.4vw, 36px);
   }

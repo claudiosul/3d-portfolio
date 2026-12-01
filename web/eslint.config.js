@@ -21,9 +21,9 @@ export default tseslint.config(
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      // 场景里命令式 Three.js（traverse / glb 对象 / DOM 引用）故意用 any，不作报错
+      // Nella scena Three.js imperativo (traverse / oggetti glb / riferimenti DOM) usa intenzionalmente any, non segnalare errore
       '@typescript-eslint/no-explicit-any': 'off',
-      // 未使用变量降级为警告；忽略 _ 前缀
+      // Degrada le variabili non utilizzate a warning; ignora il prefisso _
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },

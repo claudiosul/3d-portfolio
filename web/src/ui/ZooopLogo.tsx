@@ -1,5 +1,5 @@
-// 移植自 cineko 仓库的 ZooopLogo（自包含 SVG，用 currentColor 取色）。
-// animated 时三个 O 的圆点绕各自字心旋转。
+// Portato dal repository cineko: ZooopLogo (SVG autonomo, usa currentColor per il colore).
+// Con animated, i punti delle tre O ruotano attorno ai rispettivi centri.
 export function ZooopLogo({ variant = 'horizontal', animated = false, ...props }) {
   if (variant === 'square') {
     return (

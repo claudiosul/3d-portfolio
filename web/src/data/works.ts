@@ -1,17 +1,17 @@
-// 作品集数据（双语）。5 大板块 → 点击展开作品详情。
-// 纯数据驱动：增删板块 / 作品只改本文件，Works.jsx 仅负责渲染。
+// Dati del portfolio (bilingue). 5 sezioni principali → clicca per aprire i dettagli del lavoro.
+// Guidato dai dati: per aggiungere/rimuovere sezioni o lavori modifica solo questo file, Works.tsx si occupa solo del rendering.
 //
-// 板块字段：
-//   id        唯一标识（用于 framer layoutId 共享元素动画）
-//   no        编号 '01'…'05'
-//   title     板块标题
-//   tagline   索引行右侧一句话
-//   items[]   扁平作品列表：{ name, meta?, tags?, link? }
-//             点击 item 弹出全屏详情，可补充可选媒体/文案字段：
-//             { image?, video?, year?, desc? }（缺省时媒体用占位、简介回退 meta/标签）
-//   groups[]  分组作品（与 items 二选一）：{ heading, items: string[] }
-//   awards[]  奖项 chip（可选）
-//   footer    底部技术/备注一行（可选）
+// Campi della sezione:
+//   id        Identificatore univoco (usato per l'animazione shared element framer layoutId)
+//   no        Numero '01'…'05'
+//   title     Titolo della sezione
+//   tagline   Frase a destra della riga indice
+//   items[]   Elenco lavori piatto: { name, meta?, tags?, link? }
+//             Cliccando su un item si apre il dettaglio a schermo intero, con campi opzionali media/testo:
+//             { image?, video?, year?, desc? } (in mancanza, media segnaposto e descrizione da meta/tag)
+//   groups[]  Lavori raggruppati (alternativa a items): { heading, items: string[] }
+//   awards[]  Chip premi (opzionale)
+//   footer    Riga tecnologie/note in basso (opzionale)
 
 export interface WorkListItem {
   name: string
@@ -54,76 +54,76 @@ export interface WorksLang {
 export const WORKS: Record<'zh' | 'en', WorksLang> = {
   zh: {
     title: 'Works',
-    closeLabel: '返回',
-    openLabel: '展开作品',
-    hint: '继续下滑',
-    awardsLabel: '获奖',
-    visitLabel: '访问作品',
-    detailPlaceholder: '你的作品介绍',
-    phImageLabel: '图片 / 视频',
-    phButtonLabel: '跳转按钮',
-    countLabel: (n) => `${n} 件作品`,
+    closeLabel: 'Indietro',
+    openLabel: 'Esplora',
+    hint: 'Continua a scorrere',
+    awardsLabel: 'Premi',
+    visitLabel: 'Visita il lavoro',
+    detailPlaceholder: 'Descrizione del tuo lavoro',
+    phImageLabel: 'Immagine / Video',
+    phButtonLabel: 'Pulsante link',
+    countLabel: (n) => `${n} lavori`,
     sections: [
       {
         id: 'ad',
         no: '01',
-        title: '广告项目',
-        tagline: '坏打印机工作室',
+        title: 'Progetti pubblicitari',
+        tagline: 'Studio Bad Printer',
         items: [
-          { name: '谁在弹古琴', meta: '互动项目', slug: 'guqin' },
-          { name: '新加坡联合早报 · 校园时光机', meta: '互动项目', slug: 'time-machine' },
-          { name: '动画合集', meta: '动画', slug: 'animation-collection' },
-          { name: '其他作品', slug: 'other-works' },
+          { name: 'Chi suona il Guqin', meta: 'Progetto interattivo', slug: 'guqin' },
+          { name: 'Lianhe Zaobao · Macchina del tempo del campus', meta: 'Progetto interattivo', slug: 'time-machine' },
+          { name: 'Raccolta animazioni', meta: 'Animazione', slug: 'animation-collection' },
+          { name: 'Altri lavori', slug: 'other-works' },
         ],
-        awards: ['虎啸奖', 'FWA', 'Awwwards'],
+        awards: ['Tiger Roar', 'FWA', 'Awwwards'],
       },
       {
         id: 'maker',
         no: '02',
-        title: '自媒体',
-        tagline: '23 万关注 ｜ 年更博主',
+        title: 'Content Creator',
+        tagline: '230K follower ｜ Creator annuale',
         items: [
           {
-            name: '我把工作室的玻璃墙改造成了游戏机',
-            meta: '1700 万 播放',
-            tags: ['B站每周必看', 'B站热搜'],
+            name: 'Ho trasformato la parete di vetro dello studio in una console di gioco',
+            meta: '17M visualizzazioni',
+            tags: ['Bilibili Weekly Picks', 'Bilibili Trending'],
             slug: 'glass-wall-arcade',
           },
           {
-            name: '我把代码写入狗狗的衣服里',
-            meta: '900 万 播放',
-            tags: ['微博 / 抖音 / B站 三平台热搜榜'],
+            name: 'Ho scritto del codice nei vestiti del mio cane',
+            meta: '9M visualizzazioni',
+            tags: ['In tendenza su Weibo / Douyin / Bilibili'],
             slug: 'dog-code-clothes',
           },
           {
-            name: '我把 Switch 放大十倍，做成了智能猫窝',
-            meta: '500 万 播放',
-            tags: ['B站每周必看'],
+            name: 'Ho ingrandito una Switch di dieci volte trasformandola in una cuccia smart per gatti',
+            meta: '5M visualizzazioni',
+            tags: ['Bilibili Weekly Picks'],
             slug: 'switch-cat-house',
           },
-          { name: '我们在80年代的红白机游戏里结婚啦！！', slug: 'retro-game-wedding' },
+          { name: 'Ci siamo sposati dentro un gioco Famicom degli anni \'80!!', slug: 'retro-game-wedding' },
         ],
-        footer: '3D 建模 · 3D 打印 · PCB 设计 · 嵌入式开发 · 软件开发 · 动画包装',
+        footer: 'Modellazione 3D · Stampa 3D · Design PCB · Sviluppo embedded · Sviluppo software · Motion graphics',
       },
       {
         id: 'product',
         no: '03',
-        title: '产品',
+        title: 'Prodotti',
         tagline: 'ZOOOP',
         items: [
-          { name: 'ZOOOP', meta: 'AI 原生创作平台', link: 'https://zooop.ai/', slug: 'zooop' },
+          { name: 'ZOOOP', meta: 'Piattaforma di creazione AI-native', link: 'https://zooop.ai/', slug: 'zooop' },
         ],
       },
       {
         id: 'graphics',
         no: '04',
-        title: '个人业余作品',
+        title: 'Progetti personali',
         tagline: 'Raymarching · WebGL · Blender',
         items: [
           { name: 'Raymarching', slug: 'raymarching' },
           { name: 'WebGL', slug: 'webgl' },
           { name: 'Blender', slug: 'blender' },
-          { name: '其他业余作品', slug: 'other-side-works' },
+          { name: 'Altri progetti personali', slug: 'other-side-works' },
         ],
       },
     ],
@@ -206,8 +206,8 @@ export const WORKS: Record<'zh' | 'en', WorksLang> = {
   },
 }
 
-// 板块配图（横向画廊每张卡片左侧的整高封面）。放到 public/works/covers/ 下。
-// 缺图时左栏用大编号渐变占位，放入图片后自动点亮。
+// Immagine di copertina della sezione (copertina a tutta altezza a sinistra di ogni card nella galleria orizzontale). Da inserire in public/works/covers/.
+// In mancanza di immagine, la colonna sinistra usa un segnaposto sfumato con numero grande; si attiva automaticamente inserendo l'immagine.
 export const SECTION_COVERS: Record<string, string> = {
   ad: `${import.meta.env.BASE_URL}works/covers/ad.jpg`,
   maker: `${import.meta.env.BASE_URL}works/covers/maker.jpg`,
@@ -215,7 +215,7 @@ export const SECTION_COVERS: Record<string, string> = {
   graphics: `${import.meta.env.BASE_URL}works/covers/graphics.jpg`,
 }
 
-// 统计一个板块的作品数（items 或 groups 求和），用于索引行 hover 显示
+// Conta il numero di lavori di una sezione (somma di items o groups), usato per la visualizzazione in hover sulla riga indice
 export function sectionCount(section: WorkSection): number {
   if (section.items) return section.items.length
   if (section.groups) return section.groups.reduce((n, g) => n + g.items.length, 0)

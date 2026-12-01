@@ -1,10 +1,10 @@
 import { create } from 'zustand'
 
-// 全站交互状态：当前展开的领域 / 悬停的领域 / 是否已进入
+// Stato interattivo globale: dominio attualmente espanso / dominio in hover / ingresso completato
 interface StoreState {
-  active: string | null // 当前展开的 domain id（null = 总览）
-  hovered: string | null // 悬停的 domain id
-  entered: boolean // 是否已通过入场
+  active: string | null // id del dominio attualmente espanso (null = panoramica)
+  hovered: string | null // id del dominio in hover
+  entered: boolean // se l'ingresso è stato completato
   setActive: (id: string | null) => void
   setHovered: (id: string | null) => void
   enter: () => void
@@ -19,7 +19,7 @@ export const useStore = create<StoreState>((set) => ({
   enter: () => set({ entered: true }),
 }))
 
-// 开发期调试钩子：可在 console 用 __store.getState().setActive('ads')
+// Hook di debug in sviluppo: in console si può usare __store.getState().setActive('ads')
 declare global {
   interface Window {
     __store?: typeof useStore

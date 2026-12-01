@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  // 打包后资源用相对路径（dist/index.html 引用 ./assets/...，可放任意子目录/直接打开）
+  // Dopo il build le risorse usano percorsi relativi (dist/index.html fa riferimento a ./assets/..., può essere messo in qualsiasi sottodirectory/aperto direttamente)
   base: './',
   plugins: [react()],
   server: { host: true, port: 5173 },

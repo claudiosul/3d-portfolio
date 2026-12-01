@@ -1,123 +1,122 @@
-# 部署教程 ②：部署到 Cloudflare Pages（免费 + 自定义域名友好）
+# Tutorial deploy ②: Deploy su Cloudflare Pages (Gratuito + ideale per domini personalizzati)
 
-> 目标：把你 fork 的这个 3D 简历部署到 Cloudflare，得到一个
-> `https://你的项目名.pages.dev` 网址，还能很方便地绑定自己的域名。
+> Obiettivo: pubblicare il tuo fork di questo portfolio 3D su Cloudflare, ottenendo un URL
+> `https://nome-progetto.pages.dev`, con la possibilità di collegare facilmente il tuo dominio.
 >
-> 相比 [GitHub Pages](1-部署到-GitHub-Pages.md)，Cloudflare Pages 的优点：**私有仓库也免费**、
-> 全球 CDN、绑定自定义域名更省心。全程也是**点鼠标为主**。
+> Rispetto a [GitHub Pages](1-部署到-GitHub-Pages.md), i vantaggi di Cloudflare Pages sono: **gratuito anche per repository privati**,
+> CDN globale e gestione più semplice dei domini personalizzati. Anche qui è **quasi tutto a colpi di clic**.
 
 ---
 
-## 一分钟看懂原理（可跳过）
+## Capire come funziona in un minuto (facoltativo)
 
-- Cloudflare Pages 会**连接你的 GitHub 仓库**，每次你推送代码，它就自动拉取、打包、发布。
-- 我们要告诉它三件事：**代码在 `web/` 子目录里**、**用什么命令打包**、**打包结果在哪个文件夹**。
-- 本项目打包用相对路径（`web/vite.config.ts` 的 `base: './'`），所以放在 `*.pages.dev` 根目录也能正常加载，不用改代码。
-
----
-
-## 准备工作
-
-1. 一个 [Cloudflare](https://dash.cloudflare.com/sign-up) 账号（免费注册）。
-2. 项目代码已经在**你自己的 GitHub 账号**下（fork 或自己上传都行）。
-3. 记住本项目的关键结构：**前端应用在 `web/` 目录里，不是仓库根目录**——这点等下填构建配置时很重要。
+- Cloudflare Pages si **collega al tuo repository GitHub**: ogni volta che fai push, scarica, compila e pubblica automaticamente.
+- Dobbiamo dirgli tre cose: **il codice è nella sottodirectory `web/`**, **quale comando usare per il build** e **in quale cartella si trova l'output**.
+- Il progetto usa percorsi relativi (`base: './'` in `web/vite.config.ts`), quindi funziona direttamente anche alla radice di `*.pages.dev` senza modificare il codice.
 
 ---
 
-## 步骤一：新建一个 Pages 项目并连接 GitHub
+## Preparazione
 
-1. 登录 [Cloudflare 控制台](https://dash.cloudflare.com)。
-2. 左侧菜单选 **Workers & Pages**，点 **Create（创建）**。
-3. 选 **Pages** 这个标签页，点 **Connect to Git（连接 Git）**。
-4. 授权 Cloudflare 访问你的 GitHub（第一次会跳转 GitHub 授权，按提示同意即可，可只授权这一个仓库）。
-5. 在列表里选中你的 `sen-3d-resume` 仓库，点 **Begin setup（开始配置）**。
+1. Un account [Cloudflare](https://dash.cloudflare.com/sign-up) (registrazione gratuita).
+2. Il codice del progetto deve essere già nel **tuo account GitHub** (fork o caricamento manuale).
+3. Ricorda la struttura chiave del progetto: **l'app front-end è nella directory `web/`, non alla radice del repository** — questo è fondamentale nella configurazione del build.
 
 ---
 
-## 步骤二：填写构建配置（**最关键的一步**）
+## Passo 1: Crea un progetto Pages e collega GitHub
 
-在 “Set up builds and deployments” 页面，按下面填：
+1. Accedi alla [dashboard di Cloudflare](https://dash.cloudflare.com).
+2. Nel menu a sinistra seleziona **Workers & Pages** e clicca **Create**.
+3. Seleziona la scheda **Pages** e clicca **Connect to Git**.
+4. Autorizza Cloudflare ad accedere al tuo GitHub (la prima volta verrai reindirizzato su GitHub; puoi autorizzare anche solo questo repository).
+5. Seleziona il tuo repository `sen-3d-resume` dall'elenco e clicca **Begin setup**.
 
-| 配置项 | 填什么 | 说明 |
+---
+
+## Passo 2: Compila la configurazione di build (**il passaggio più importante**)
+
+Nella pagina “Set up builds and deployments”, compila così:
+
+| Impostazione | Cosa inserire | Note |
 | --- | --- | --- |
-| **Production branch（生产分支）** | `main` | 就是你平时推送的主分支 |
-| **Framework preset（框架预设）** | `Vite`（找不到就选 `None`） | 影响不大，主要看下面三项 |
-| **Build command（构建命令）** | `npm run build` | 打包命令 |
-| **Build output directory（输出目录）** | `dist` | 打包结果所在文件夹 |
-| **Root directory（根目录，在 Advanced 里）** | `web` | ⚠️ **必须填 `web`**，因为应用在 `web/` 子目录里 |
+| **Production branch** | `main` | Il branch principale su cui fai push |
+| **Framework preset** | `Vite` (se non c'è scegli `None`) | Conta poco, contano soprattutto le tre voci sotto |
+| **Build command** | `npm run build` | Comando di build |
+| **Build output directory** | `dist` | Cartella di output del build |
+| **Root directory (in Advanced)** | `web` | ⚠️ **Devi inserire `web`**, perché l'app è nella sottodirectory `web/` |
 
-> ⚠️ **最容易出错的地方**：因为代码在 `web/` 子目录，一定要展开
-> **Root directory (advanced)** 并填 `web`。填了之后，构建命令写 `npm run build`、
-> 输出目录写 `dist` 就对了（都相对于 `web/`）。
+> ⚠️ **Errore più frequente**: poiché il codice è in `web/`, devi assolutamente espandere
+> **Root directory (advanced)** e inserire `web`. Fatto questo, `npm run build` come comando
+> e `dist` come output sono corretti (entrambi relativi a `web/`).
 >
-> 如果你的界面找不到 “Root directory”，也可以改成这样：
-> 构建命令填 `cd web && npm install && npm run build`，输出目录填 `web/dist`。
+> Se nella tua interfaccia non trovi “Root directory”, puoi fare così:
+> Build command: `cd web && npm install && npm run build`, Build output directory: `web/dist`.
 
-**再加一个环境变量（很重要，否则可能构建失败）：**
+**Aggiungi anche una variabile d'ambiente (fondamentale, altrimenti il build può fallire):**
 
-在同一页的 **Environment variables（环境变量）** 里，添加一条：
+Nella stessa pagina, sotto **Environment variables**, aggiungi:
 
 ```
-变量名：NODE_VERSION
-值：    20
+Nome variabile: NODE_VERSION
+Valore:         20
 ```
 
-> 本项目需要 Node 20（和仓库自带的 GitHub 部署脚本一致）。不指定的话
-> Cloudflare 可能用较老的 Node 导致打包报错。
+> Questo progetto richiede Node 20 (come lo script GitHub Actions). Senza specificarlo,
+> Cloudflare potrebbe usare una versione di Node più vecchia causando errori di build.
 
-填完点 **Save and Deploy（保存并部署）**。
+Clicca **Save and Deploy**.
 
 ---
 
-## 步骤三：等它跑完，拿到网址
+## Passo 3: Attendi il completamento e ottieni l'URL
 
-1. Cloudflare 会开始构建（能看到实时日志，约 1–3 分钟）。
-2. 看到 **Success / 部署成功** 后，页面会给你一个网址：
+1. Cloudflare avvierà il build (puoi vedere i log in tempo reale, circa 1–3 minuti).
+2. Quando vedi **Success**, la pagina ti mostrerà un URL:
 
    ```
-   https://你的项目名.pages.dev
+   https://nome-progetto.pages.dev
    ```
 
-3. 点开它，3D 简历就上线了 🎉
+3. Aprilo: il tuo portfolio 3D è online 🎉
 
-以后你**每次推送代码到 `main`，Cloudflare 都会自动重新部署**。
-
----
-
-## 步骤四（可选）：绑定自己的域名
-
-如果你有自己的域名（比如 `me.example.com`）：
-
-1. 在这个 Pages 项目里，进 **Custom domains（自定义域名）** 标签，点 **Set up a custom domain**。
-2. 输入你想用的域名，按提示操作：
-   - 域名本来就在 Cloudflare 托管 → 一键自动配置。
-   - 域名在别处 → 它会给你一条 **CNAME 记录**，去你的域名服务商那里添加即可。
-3. 等 DNS 生效（通常几分钟到几十分钟），就能用自己的域名访问了，HTTPS 证书 Cloudflare 自动签发。
+D'ora in poi, **ogni volta che fai push su `main`, Cloudflare eseguirà automaticamente il re-deploy**.
 
 ---
 
-## 常见问题（遇到再看）
+## Passo 4 (opzionale): Collega il tuo dominio
 
-**Q：构建失败，日志里报错？**
-- 先看是不是没设 `NODE_VERSION=20`（步骤二）。
-- 确认 **Root directory 填了 `web`**（或构建命令用了 `cd web && ...`）。
-- 在本地 `cd web && npm run build` 跑一遍，确认代码本身能打包成功，再推送。
+Se possiedi un dominio (es. `me.example.com`):
 
-**Q：网址能开，但页面空白 / 资源加载不出来？**
-- 确认 **输出目录**填对了（`dist`，或 `web/dist`）。
-- 强制刷新试试（`Ctrl/Cmd + Shift + R`）。
-- 换了自己的模型/图片的话，确认文件确实放进了 `web/public/`。
-
-**Q：GitHub Pages 和 Cloudflare Pages 能同时用吗？**
-可以，两者互不影响，你会有两个网址。想主推哪个就把哪个网址写进简历/README 即可。
-
-**Q：不想连 GitHub，直接上传打包好的文件行不行？**
-可以。本地 `cd web && npm run build` 后，把生成的 `web/dist` 文件夹，用 Pages 的
-**Upload assets（直接上传）** 方式拖上去也能部署，只是每次更新都要手动上传，不如连 Git 自动。
+1. Nel progetto Pages, vai nella scheda **Custom domains** e clicca **Set up a custom domain**.
+2. Inserisci il dominio che vuoi usare e segui le istruzioni:
+   - Dominio già gestito su Cloudflare → configurazione automatica con un clic.
+   - Dominio altrove → ti fornirà un **record CNAME** da aggiungere presso il tuo provider DNS.
+3. Attendi la propagazione DNS (di solito da pochi minuti a qualche decina di minuti); il certificato HTTPS viene emesso automaticamente da Cloudflare.
 
 ---
 
-## 下一步
+## Domande frequenti
 
-- 想换成自己的内容（姓名 / 模型 / 简历 / 作品）？看仓库根目录的 [`README.md`](../../README.md) 与 [`NOTICE`](../../NOTICE)（原作者个人素材不在开源范围内，记得替换）。
-- 想了解另一种免费方案？→ [《① 发布到 GitHub Pages》](1-部署到-GitHub-Pages.md)
+**D: Build fallito con errori nei log?**
+- Controlla di aver impostato `NODE_VERSION=20` (Passo 2).
+- Verifica che **Root directory sia `web`** (oppure che il build command usi `cd web && ...`).
+- Esegui `cd web && npm run build` in locale per verificare che il codice compili senza errori prima di fare push.
+
+**D: L'URL si apre, ma pagina bianca / risorse non caricate?**
+- Verifica che **Build output directory** sia corretto (`dist` oppure `web/dist`).
+- Prova un refresh forzato (`Ctrl/Cmd + Shift + R`).
+- Se hai sostituito modelli/immagini, assicurati che siano in `web/public/`.
+
+**D: Posso usare GitHub Pages e Cloudflare Pages insieme?**
+Sì, non interferiscono tra loro e avrai due URL. Usa nel curriculum/README quello che preferisci.
+
+**D: Posso caricare direttamente i file compilati senza collegare GitHub?**
+Sì. Dopo `cd web && npm run build` in locale, puoi trascinare la cartella `web/dist` usando **Upload assets** di Cloudflare Pages, ma dovrai ricaricarla manualmente ad ogni aggiornamento.
+
+---
+
+## Prossimi passi
+
+- Vuoi inserire i tuoi contenuti (nome / modello / curriculum / lavori)? Leggi [`README.md`](../../README.md) e [`NOTICE`](../../NOTICE) (i materiali personali dell'autore non sono inclusi nella licenza open source, ricordati di sostituirli).
+- Vuoi vedere l'altra opzione gratuita? → [«① Pubblicare su GitHub Pages»](1-部署到-GitHub-Pages.md)

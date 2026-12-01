@@ -35,15 +35,15 @@ redistributing:
 
 ---
 
-## 简要说明（中文）
+## Breve nota (Italiano)
 
-本仓库开源的是**构建场景的代码**（MIT，见 `LICENSE`），欢迎学习与复用。
+Questo repository rilascia in open source **il codice per costruire la scena** (MIT, vedi `LICENSE`), libero per studio e riutilizzo.
 
-但仓库同时是作者本人的作品集，以下**个人内容与素材**版权归 Sen Zheng（SEN）所有，
-**不在 MIT 授权范围内**，请勿直接复用——fork 后请替换为你自己的内容：
+Tuttavia, il repository è anche il portfolio personale dell'autore; i seguenti **contenuti e materiali personali** sono di proprietà di Sen Zheng (SEN),
+**non rientrano nella licenza MIT** e non vanno riutilizzati direttamente — dopo il fork sostituiscili con i tuoi contenuti:
 
-- 姓名与肖像：「SEN / Sen Zheng 郑越升」、人物模型 `web/public/models/me.glb` 及其 Blender 源 `blender/sen.blend`
-- 简历数据（`web/src/ui/Resume.tsx`）、作品文案（`web/src/data/works.ts`、`web/src/content/works/*.md`）
-- 品牌 logo 与图片（`web/public/images/*`、ZOOOP 字标），及社交主页链接
+- Nome e immagine: «SEN / Sen Zheng», il modello del personaggio `web/public/models/me.glb` e il relativo sorgente Blender `blender/sen.blend`
+- Dati del curriculum (`web/src/ui/Resume.tsx`), testi dei lavori (`web/src/data/works.ts`, `web/src/content/works/*.md`)
+- Loghi e immagini dei brand (`web/public/images/*`, wordmark ZOOOP) e link ai profili social
 
-字体、HDR 等第三方素材请各自核对其原始许可后再分发。
+Per font, HDR e altri materiali di terze parti, verifica le rispettive licenze originali prima di ridistribuirli.

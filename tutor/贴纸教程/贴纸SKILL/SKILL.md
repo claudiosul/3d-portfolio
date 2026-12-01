@@ -1,221 +1,208 @@
 ---
 name: sticker-pack
 description: |
-  用 AI 批量生成一套「宫格贴纸包」：调 ZOOOP 平台的 GPT Image 2 出一张 N 宫格贴纸大图，
-  再自动抠图 + 按宫格切分 + 存到指定文件夹 / 桌面。当用户想做贴纸、表情包、sticker
-  pack、die-cut stickers，或给某个主题（职业 / 爱好 / 星座 / 宠物 / 心情…）做一组风格
-  化贴纸时使用。Generate an AI die-cut sticker pack (1 / 4 / 9 / 16 stickers) via
-  ZOOOP GPT Image 2, then auto matte + slice + save to a folder / Desktop.
+  Genera in blocco un «pacchetto di sticker a griglia» con l'AI: chiama GPT Image 2 sulla piattaforma ZOOOP per produrre un'immagine grande a griglia N,
+  poi effettua automaticamente scontorno + taglio per griglia + salvataggio nella cartella specificata / Desktop. Da usare quando l'utente vuole creare sticker,
+  pacchetti di emoji, sticker pack, die-cut stickers o un set di sticker stilizzati su un tema (professione / hobby / segni zodiacali / animali / umore…).
+  Generate an AI die-cut sticker pack (1 / 4 / 9 / 16 stickers) via ZOOOP GPT Image 2, then auto matte + slice + save to a folder / Desktop.
 ---
 
-# AI 宫格贴纸包生产
+# Produzione pacchetto sticker a griglia con AI
 
-一句话流程：**问用户要几张 → 出一张宫格大图（AI）→ 自动抠图切分 → 存盘 → 逐格核对**。
+Flusso in una frase: **chiedi all'utente quanti → genera un'immagine grande a griglia (AI) → scontorno e taglio automatici → salva → verifica cella per cella**.
 
-> 这是 [sen-3d-resume](../../README.md) 的「自己动手」教程之一。它是通用的——生成的透明
-> 贴纸（WebP/PNG）可以用在任何地方：3D 场景贴花、网页、聊天表情、打印模切贴纸等。跟本仓
-> 库的 3D 简历没有强绑定。
+> Questo è uno dei tutorial «fai da te» di [sen-3d-resume](../../README.md). È generico — gli sticker trasparenti
+> generati (WebP/PNG) possono essere usati ovunque: decalcomanie in scene 3D, pagine web, sticker per chat, stampa fustellata, ecc. Non è legato in modo rigido al portfolio 3D di questo repository.
 
-## 这个 SKILL 做什么 / 不做什么
+## Cosa fa / non fa questo SKILL
 
-- ✅ 帮用户把「一句主题」变成一套风格统一的透明贴纸：写提示词 → 生成 → 抠图 → 切分 → 存盘。
-- ✅ 支持 **1 / 4 / 9 / 16 张**，分别对应 **单张 / 2×2 / 3×3 / 4×4** 宫格。
-- ✅ 生成完自动抠底、按宫格切成单张透明图、存到用户指定文件夹（默认桌面），并出一张核对用的
-  contact sheet。
-- ❌ 不管理素材库 / 数据库 / 上传 CDN——只产出本地透明图文件，之后怎么用由用户决定。
+- ✅ Trasforma «un tema in una frase» in un set coerente di sticker trasparenti: scrive prompt → genera → scontorna → taglia → salva.
+- ✅ Supporta **1 / 4 / 9 / 16 sticker**, corrispondenti rispettivamente a griglia **singola / 2×2 / 3×3 / 4×4**.
+- ✅ Dopo la generazione scontorna automaticamente lo sfondo, taglia per griglia in singole immagini trasparenti, salva nella cartella scelta dall'utente (default Desktop) e genera un contact sheet di verifica.
+- ❌ Non gestisce librerie media / database / upload CDN — produce solo file locali trasparenti; come usarli dipende dall'utente.
 
-## 依赖（先装这两样）
+## Dipendenze (installa prima queste due)
 
-### 1. ZOOOP 官方 skill + API key
+### 1. Skill ufficiale ZOOOP + API key
 
-生图走 **ZOOOP** 平台（AI 生成图/视频/音频的聚合平台，含 GPT Image 2 等模型）。
+La generazione immagini usa la piattaforma **ZOOOP** (aggregatore AI per immagini/video/audio, include GPT Image 2 e altri modelli).
 
-**官方 skill（带上给 agent 用）**：<https://github.com/zooopai/skill-zooop>
+**Skill ufficiale (per l'agent)**: <https://github.com/zooopai/skill-zooop>
 
 ```bash
-# 任意 agent（推荐）
+# Qualsiasi agent (consigliato)
 npx skills add zooopai/skill-zooop
-# 或 Claude Code 原生
+# Oppure nativo Claude Code
 claude install github:zooopai/skill-zooop
-# 装到 ~/.claude/skills/zooop/，会在对话提到 ZOOOP / 生图时自动加载
+# Installato in ~/.claude/skills/zooop/, caricato automaticamente quando si menziona ZOOOP / generazione immagini
 ```
 
-单文件参考（不想 clone 就直接 fetch）：
+Riferimento singolo file (se non vuoi clonare, scarica direttamente):
 <https://raw.githubusercontent.com/zooopai/skill-zooop/main/SKILL.md>
-· llms.txt：<https://api.zooop.ai/llms.txt>
+· llms.txt: <https://api.zooop.ai/llms.txt>
 
-**如果用户还没有 API key（`$ZOOOP_API_KEY` 为空），引导用户生成一个：**
+**Se l'utente non ha ancora una API key (`$ZOOOP_API_KEY` è vuota), guidalo a crearne una:**
 
-1. 拿一个 token：打开 <https://zooop.ai/user#apiKeys> → **Create token** → 选一个 project
-   （创建后不可改，之后所有任务/上传都归到这个 project）→ **设一个每日额度上限**（防跑飞）→
-   复制 `zpk_live_…`（**只显示一次**）。团队额度则由团队 owner/admin 在团队后台的 API Keys
-   页创建，用法完全一样。
-2. 在终端里设环境变量：
-   - macOS / Linux / WSL / Git Bash：
+1. Ottieni un token: apri <https://zooop.ai/user#apiKeys> → **Create token** → scegli un project
+   (non modificabile dopo la creazione, tutti i task/upload futuri apparterranno a quel project) → **imposta un limite di spesa giornaliero** (per sicurezza) →
+   copia `zpk_live_…` (**mostrato una sola volta**). Per i team, il token si crea nella pagina API Keys della dashboard team con lo stesso procedimento.
+2. Imposta la variabile d'ambiente nel terminale:
+   - macOS / Linux / WSL / Git Bash:
      ```bash
      echo 'export ZOOOP_API_KEY=zpk_live_…' >> ~/.zshrc && source ~/.zshrc
      ```
-   - Windows PowerShell：
+   - Windows PowerShell:
      ```powershell
      [Environment]::SetEnvironmentVariable('ZOOOP_API_KEY','zpk_live_…','User')
      ```
-   - Windows cmd：`setx ZOOOP_API_KEY "zpk_live_…"`
-3. **重启 agent**，让它继承到新环境变量。
+   - Windows cmd: `setx ZOOOP_API_KEY "zpk_live_…"`
+3. **Riavvia l'agent** affinché erediti la nuova variabile d'ambiente.
 
-设好后 `GET /v1/me` 能看到当前钱包和余额；生图前用 `POST /v1/quote` 能拿到确切积分/ETA。
+Una volta configurata, `GET /v1/me` mostra wallet e saldo; prima di generare, `POST /v1/quote` restituisce crediti ed ETA esatti.
 
-### 2. Python + Pillow（切图脚本）
+### 2. Python + Pillow (script di taglio)
 
-抠图/切分用本目录的 [`scripts/slice_sheet.py`](scripts/slice_sheet.py)，只依赖 Pillow：
+Lo scontorno/taglio usa [`scripts/slice_sheet.py`](scripts/slice_sheet.py) in questa directory, che richiede solo Pillow:
 
 ```bash
 python3 -m pip install --upgrade Pillow
 ```
 
-## 交互流程（照这个顺序走）
+## Flusso interattivo (segui questo ordine)
 
-### 步骤 0 · 先问用户「几张」
+### Passo 0 · Chiedi prima «quanti»
 
-**必须先问**（除非用户已经说了）：要 **1 / 4 / 9 / 16** 张？张数决定宫格，也决定提示词模板：
+**Devi chiederlo prima** (a meno che l'utente non l'abbia già detto): **1 / 4 / 9 / 16** sticker? Il numero determina la griglia e il template del prompt:
 
-| 张数 | 宫格  | `slice_sheet.py --grid` | 提示词模板         |
-| ---- | ----- | ----------------------- | ------------------ |
-| 1    | 单张  | `1`                     | 「单张」模板       |
-| 4    | 2×2   | `2`                     | 「宫格」模板（2 行）|
-| 9    | 3×3   | `3`                     | 「宫格」模板（3 行）|
-| 16   | 4×4   | `4`                     | 「宫格」模板（4 行）|
+| Quantità | Griglia | `slice_sheet.py --grid` | Template prompt        |
+| -------- | ------- | ----------------------- | ---------------------- |
+| 1        | Singola | `1`                     | Template «singolo»     |
+| 4        | 2×2     | `2`                     | Template «griglia» (2 righe) |
+| 9        | 3×3     | `3`                     | Template «griglia» (3 righe) |
+| 16       | 4×4     | `4`                     | Template «griglia» (4 righe) |
 
-顺便确认：**主题**（如「程序员职业」「柴犬表情」「十二星座」）、**风格**（见下「风格库」，默认
-「复古波普」）、以及**存到哪里**（默认 `~/Desktop/<主题>-stickers/`）。
+Conferma anche: **tema** (es. «professione programmatore», «espressioni Shiba Inu», «segni zodiacali»), **stile** (vedi «Libreria stili» sotto, default «Retro Pop») e **dove salvare** (default `~/Desktop/<tema>-stickers/`).
 
-### 步骤 1 · 写提示词
+### Passo 1 · Scrivi il prompt
 
-一张宫格大图 = **纯品红底 `#FF00FF`**（干净好抠）+ N 个模切贴纸 + 每张一句 1–3 词有梗短语。
-每张贴纸 = 一个**拟人化物件**（有脸/有情绪/有动作）+ 全大写粗体短语（弧形或堆叠排版）。
+Un'immagine grande a griglia = **sfondo magenta puro `#FF00FF`** (pulito e facile da scontornare) + N sticker fustellati + una frase breve e ironica di 1–3 parole ciascuno.
+Ogni sticker = un **oggetto antropomorfo** (con faccia/emozione/azione) + frase in grassetto maiuscolo (ad arco o impilata).
 
-**宫格模板（4/9/16 张）**——把 `{N}` `{R}` `{C}` `{风格段}` 和每格描述填好：
+**Template griglia (4/9/16 pezzi)** — compila `{N}` `{R}` `{C}` `{stile}` e la descrizione di ogni cella:
 
 ```
 A sticker sheet of {N} die-cut stickers arranged in a perfect {R}x{C} grid with
-even gaps, on a solid uniform magenta background (#FF00FF). {风格段}
+even gaps, on a solid uniform magenta background (#FF00FF). {stile}
 All words must be spelled EXACTLY as given, in chunky bold uppercase letters.
 
 Grid order, strictly row by row, left to right:
-Row 1: <格1 描述>, text "<短语1>"; <格2 描述>, text "<短语2>"; …
+Row 1: <descrizione cella 1>, text "<frase 1>"; <descrizione cella 2>, text "<frase 2>"; …
 Row 2: …
-（有几行写几行，每行 {C} 个）
+(scrivi tante righe quante servono, {C} elementi per riga)
 
 Stickers must not overlap or touch each other, all fully inside the canvas with
 clear margins. No watermark, no grid lines, no extra text beyond the given words.
 ```
 
-**单张模板（1 张）**——没有宫格：
+**Template singolo (1 pezzo)** — senza griglia:
 
 ```
-A single die-cut sticker on a solid uniform magenta background (#FF00FF). {风格段}
-The sticker: <描述>, with chunky bold uppercase text "<短语>" spelled EXACTLY as
+A single die-cut sticker on a solid uniform magenta background (#FF00FF). {stile}
+The sticker: <descrizione>, with chunky bold uppercase text "<frase>" spelled EXACTLY as
 given. Thick white die-cut border, centered, clear margins, no watermark.
 ```
 
-要点：
-- **短语要有梗**（SHIP IT / CHEF'S KISS / TO THE MOON 这类），不要写说明文。
-- **文字必须逐字写死**并强调 `spelled EXACTLY`——AI 出文字有翻车率，缺字（如只出半句）也算翻车。
-- 徽章外形在各格之间**变化**（圆形/星爆/圆角矩形/三角旗/不规则色块），别全是圆角矩形。
-- 完整可改的例子见 [`examples/prompt-career-retro.txt`](examples/prompt-career-retro.txt)
-  （16 职业 · 复古波普）与配套 [`examples/names.txt`](examples/names.txt)。
+Punti chiave:
+- **Le frasi devono essere d'impatto** (tipo SHIP IT / CHEF'S KISS / TO THE MOON), non frasi descrittive.
+- **Il testo va scritto parola per parola** enfatizzando `spelled EXACTLY` — l'AI può sbagliare lo spelling, e anche una frase tronca è un errore.
+- La forma del badge deve **variare** tra le celle (cerchio/stella/rettangolo arrotondato/gagliardetto/macchia organica), non tutti rettangoli arrotondati.
+- Esempio completo modificabile in [`examples/prompt-career-retro.txt`](examples/prompt-career-retro.txt)
+  (16 professioni · Retro Pop) con relativo [`examples/names.txt`](examples/names.txt).
 
-### 步骤 2 · 生成宫格大图（ZOOOP · GPT Image 2）
+### Passo 2 · Genera l'immagine grande a griglia (ZOOOP · GPT Image 2)
 
-装了官方 zooop skill 就直接用它的脚本；没装也可以裸 `curl`。
+Se hai installato la skill ufficiale zooop, usa direttamente i suoi script; altrimenti usa `curl`.
 
-**A. 找到 GPT Image 2 的 model id**（interfaceId + versionId）：
+**A. Trova il model id di GPT Image 2** (interfaceId + versionId):
 
 ```bash
 curl -fsS "https://api.zooop.ai/v1/models?type=image&subtype=default" \
   -H "Authorization: Bearer $ZOOOP_API_KEY"
-# 在返回里按 name 匹配 "GPT Image 2"，取它的 interfaceId 和某个 versions[].versionId（如 standard）
-# 同时看该模型的 params[]，确认 quality/size/aspect_ratio/resolution 的确切字段名与可选值
+# Nella risposta cerca "GPT Image 2" per name, prendi interfaceId e un versions[].versionId (es. standard)
+# Controlla anche params[] del modello per verificare nomi esatti e valori di quality/size/aspect_ratio/resolution
 ```
 
-**B. 组请求体并提交**（贴纸有文字 → `quality` 用 **Medium**；`low` 常把字糊掉。字仍糊再试
-`High`。1:1 分辨率上限 `2k`，别填 4k 会超模型像素上限直接失败）：
+**B. Prepara il body della richiesta e invia** (gli sticker hanno testo → usa `quality` **Medium**; `low` sfoca spesso le lettere. Se il testo è ancora sfocato prova `High`. Il limite di risoluzione 1:1 è `2k`, non mettere 4k o fallirà):
 
 ```jsonc
 {
-  "interfaceId": "<上一步的 interfaceId>",
-  "versionId":   "<上一步的 versionId，如 standard>",
+  "interfaceId": "<interfaceId dal passo precedente>",
+  "versionId":   "<versionId dal passo precedente, es. standard>",
   "params": {
-    "prompt":       "<步骤1 写好的提示词>",
+    "prompt":       "<prompt scritto al passo 1>",
     "aspect_ratio": "1:1",
     "resolution":   "2k",
-    "quality":      "Medium"   // 以模型 params[].options 的确切大小写为准
+    "quality":      "Medium"   // rispetta esattamente maiuscole/minuscole di params[].options
   }
 }
 ```
 
-用官方 skill 的脚本（在 `~/.claude/skills/zooop/`）：
+Con gli script della skill ufficiale (in `~/.claude/skills/zooop/`):
 
 ```bash
 cd ~/.claude/skills/zooop
-bash scripts/quote.sh  <interfaceId> <versionId> "$BODY"   # 可选：先看确切积分/ETA
+bash scripts/quote.sh  <interfaceId> <versionId> "$BODY"   # opzionale: vedi crediti/ETA esatti
 bash scripts/submit.sh <interfaceId> <versionId> "$BODY"   # → taskId
 bash scripts/poll.sh   <taskId>                            # → outputs[0].url
 ```
 
-`$BODY` 可以这样拼（把提示词从文件读进 JSON，避免转义地狱）：
+`$BODY` può essere costruito così (legge il prompt da file evitando problemi di escape):
 
 ```bash
 BODY=$(python3 -c "import json,sys;print(json.dumps({'interfaceId':sys.argv[1],'versionId':sys.argv[2],'params':{'prompt':open(sys.argv[3]).read(),'aspect_ratio':'1:1','resolution':'2k','quality':'Medium'}}))" \
   "<interfaceId>" "<versionId>" "examples/prompt-career-retro.txt")
 ```
 
-裸 curl 等价：`POST /v1/tasks` 提交、`GET /v1/tasks/{id}` 轮询（详见官方 SKILL.md）。
+Equivalente con curl puro: `POST /v1/tasks` per inviare, `GET /v1/tasks/{id}` per polling (vedi SKILL.md ufficiale).
 
-### 步骤 3 · 下载大图
+### Passo 3 · Scarica l'immagine grande
 
 ```bash
-curl -fsSL "<poll 返回的 outputs[0].url>" -o sheet.png
+curl -fsSL "<outputs[0].url restituito dal poll>" -o sheet.png
 ```
 
-### 步骤 4 · 自动抠图 + 按宫格切分 + 存盘
+### Passo 4 · Scontorno automatico + taglio per griglia + salvataggio
 
-一条命令搞定抠底、按宫格切成单张透明图、缩放、存盘，并出核对图：
+Un solo comando esegue scontorno, taglio per griglia in singole immagini trasparenti, ridimensionamento, salvataggio e genera l'immagine di verifica:
 
 ```bash
 python3 scripts/slice_sheet.py sheet.png \
   --grid <1|2|3|4> \
-  --out  "$HOME/Desktop/<主题>-stickers" \
-  --contact "$HOME/Desktop/<主题>-stickers/contact.png" \
-  [--names examples/names.txt]     # 可选：一行一个名字（行序=宫格行优先），用作输出文件名
+  --out  "$HOME/Desktop/<tema>-stickers" \
+  --contact "$HOME/Desktop/<tema>-stickers/contact.png" \
+  [--names examples/names.txt]     # opzionale: un nome per riga (ordine per righe della griglia), usato come nome file di output
 ```
 
-- `--grid` 用**步骤 0 表格**里的值（4 张=2，9 张=3，16 张=4，1 张=1）。也支持非正方形
-  `--grid 3x4`（3 行 4 列）。
-- 不给 `--names` 就用 `cell-<行>-<列>.webp` 命名。
-- 默认输出 512px 长边的透明 **WebP**；要 PNG 加 `--format png`，要更大加 `--size 1024`。
-- 脚本原理：整张图从边缘 flood-fill 抠掉品红底 → 连通域找出每个贴纸主体（小气泡/装饰会
-  自动归到最近的主体）→ 按宫格分箱裁剪，**超出格子边界的贴纸也完整保留**，不会被切边；镂空
-  处（如听诊器圈内）按底色 color-key 抠透，并做防粉边处理。
+- `--grid` usa il valore della **tabella al passo 0** (4=2, 9=3, 16=4, 1=1). Supporta anche griglie non quadrate come `--grid 3x4` (3 righe, 4 colonne).
+- Senza `--names` i file si chiamano `cell-<riga>-<colonna>.webp`.
+- Output predefinito: **WebP** trasparente con lato lungo 512px; per PNG aggiungi `--format png`, per dimensioni maggiori `--size 1024`.
+- Principio dello script: flood-fill dai bordi dell'intera immagine per rimuovere il fondo magenta → componenti connesse per trovare ogni soggetto sticker (bolle/decorazioni piccole vengono assegnate al soggetto più vicino) → ritaglio per celle della griglia, **mantenendo intatti gli sticker che escono dai bordi della cella**; le aree forate interne (es. dentro uno stetoscopio) vengono rese trasparenti tramite color-key con trattamento anti-alone rosa.
 
-**「存到指定文件夹 / 桌面」**：用户给了路径就用用户的；没给就默认
-`~/Desktop/<主题>-stickers/`。
+**«Salva nella cartella specificata / Desktop»**: se l'utente indica un percorso usa quello; altrimenti usa `~/Desktop/<tema>-stickers/`.
 
-### 步骤 5 · 逐格核对（不能省）
+### Passo 5 · Verifica cella per cella (obbligatorio)
 
-用 Read 工具打开 `contact.png`，逐格看**文字拼写**和内容对不对。翻车的格子（缺字/糊字/串
-味）→ 只重做那一格：
+Apri `contact.png` con lo strumento Read e controlla cella per cella **spelling del testo** e contenuto. Per le celle riuscite male (lettere mancanti/sfocate/errori) → rifai solo quella cella:
 
-1. 用「单张模板」重写那格的提示词（同风格段 + 单贴纸描述），生成一张小图（1:1 `1k`/Medium
-   足矣，更省）。
-2. `python3 scripts/slice_sheet.py fix.png --grid 1 --out /tmp/fix`。
-3. 把 `/tmp/fix/…` 覆盖到输出目录里对应的那张文件。
+1. Riscrivi il prompt di quella cella con il «Template singolo» (stesso blocco stile + descrizione singolo sticker) e genera un'immagine piccola (1:1 `1k`/Medium basta ed è più economico).
+2. `python3 scripts/slice_sheet.py fix.png --grid 1 --out /tmp/fix`.
+3. Sovrascrivi il file corrispondente nella directory di output con `/tmp/fix/…`.
 
-## 风格库（默认「复古波普」；可切「手绘涂鸦」）
+## Libreria stili (default «Retro Pop»; alternativa «Doodle»)
 
-把对应「风格段」整段填进提示词模板的 `{风格段}`。这两套是小红书/dribbble 潮流贴纸包的风味，
-**不要**素材库式干净图标（太 oldschool 反而不潮）。
+Inserisci il blocco corrispondente in `{stile}` nel template del prompt. Sono due stili di tendenza tipo Xiaohongshu/Dribbble; **evita** icone pulite da stock (troppo old-school e poco attuali).
 
-**风格 1 · 复古波普（retro pop mascot）**
+**Stile 1 · Retro Pop (retro pop mascot)**
 
 ```
 Style: bold funky retro pop-art sticker pack — anthropomorphic objects with
@@ -228,7 +215,7 @@ thick white die-cut border around every sticker; flat colors with subtle
 vintage grain, no gradients, no realistic shading.
 ```
 
-**风格 2 · 手绘涂鸦（doodle blob）**
+**Stile 2 · Doodle (doodle blob)**
 
 ```
 Style: playful hand-drawn doodle sticker pack — simple organic blobs, abstract
@@ -241,17 +228,14 @@ die-cut border around every sticker; no gradients, no shading, no realistic
 rendering.
 ```
 
-想加新风格：照上面写一段 `Style: …` 塞进模板即可，风格与主题正交。
+Per aggiungere un nuovo stile: scrivi un blocco `Style: …` come sopra e inseriscilo nel template; stile e tema sono indipendenti.
 
-## 已知坑
+## Problemi noti
 
-- **文字翻车**：Medium 档中文/长句短语有概率糊字或缺字，`contact.png` 逐格核对不能省；坏格
-  单张重做（步骤 5）。
-- **别为「避免重复」改提交体去撞幂等**：zooop `submit.sh` 用 `sha256(body)` 做幂等键，超时
-  重跑同一条命令是安全的（不会重复扣费）；真要同参数出多张，给每次设不同 `ZOOOP_IDEMPOTENCY_KEY`。
-- **失败任务自动退款**；先 `quote.sh` 看确切积分再 `submit`。
-- **像素上限**：1:1 只能到 `2k`，填 4k 必失败。
-- **主体数 < 宫格数**（贴纸光晕粘连被当成一个连通域）→ 给 `slice_sheet.py` 加 `--tolerance 44`
-  重切；宫格排版不严格对齐时脚本会自动按行分箱排序，通常不用管。
-- **可能混进品牌元素**（如球鞋上类某品牌的勾）→ 核对时留意，介意就单张重做。
-- **抠不干净/边缘发灰**：调 `--tolerance`（默认 28，底色越纯可越小）；边缘品红残留调大一点。
+- **Errori nel testo**: con Medium, frasi lunghe o caratteri complessi possono risultare sfocati o incompleti; la verifica cella per cella su `contact.png` è indispensabile; rifai singolarmente le celle difettose (Passo 5).
+- **Non modificare il body per «evitare duplicati» sull'idempotenza**: `submit.sh` di zooop usa `sha256(body)` come chiave di idempotenza; rilanciare lo stesso comando dopo un timeout è sicuro (non addebita due volte); se vuoi davvero più varianti con gli stessi parametri, imposta ogni volta un `ZOOOP_IDEMPOTENCY_KEY` diverso.
+- **I task falliti vengono rimborsati automaticamente**; usa prima `quote.sh` per vedere i crediti esatti prima di `submit`.
+- **Limite pixel**: 1:1 arriva massimo a `2k`, inserire 4k fallisce sempre.
+- **Numero soggetti < celle griglia** (aloni degli sticker uniti in un'unica componente connessa) → rilancia `slice_sheet.py` con `--tolerance 44`; se la griglia non è perfettamente allineata, lo script ordina automaticamente per righe.
+- **Possibili elementi di brand intrusi** (es. un baffo simile a un noto brand sulle scarpe) → controlla in fase di verifica e rifai la singola cella se necessario.
+- **Scontorno impreciso / bordi grigi**: regola `--tolerance` (default 28, più basso se lo sfondo è molto uniforme); aumentalo leggermente se restano residui magenta sui bordi.

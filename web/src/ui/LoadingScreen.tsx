@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 
-// 全屏加载遮罩：读取 three LoadingManager 进度（useProgress），
-// 模型/贴图全部加载完（进度到过 100）后淡出并卸载，确保进入时场景已就绪。
-// 纯动态 UI：随真实进度填充的旋转圆环，无文字。
-// 用 CSS 过渡 + setTimeout 控制淡出/卸载（不依赖 rAF，后台/离屏也可靠）。
+// Overlay di caricamento a schermo intero: legge l'avanzamento di three LoadingManager (useProgress),
+// dopo che tutti i modelli/texture sono caricati (avanzamento arrivato a 100) sfuma e si smonta, garantendo che la scena sia pronta all'ingresso.
+// UI puramente dinamica: anello rotante che si riempie con l'avanzamento reale, senza testo.
+// Usa transizioni CSS + setTimeout per controllare dissolvenza/smontaggio (non dipende da rAF, affidabile anche in background/offscreen).
 export default function LoadingScreen() {
   const { progress } = useProgress()
-  // reached：进度是否到过 100%（单向 false→true，避免分批加载的抖动）
+  // reached: se l'avanzamento ha raggiunto il 100% (unidirezionale false→true, evita sfarfallii nel caricamento a blocchi)
   const [reached, setReached] = useState(false)
-  const [hiding, setHiding] = useState(false) // 开始淡出
-  const [removed, setRemoved] = useState(false) // 彻底卸载
-  // 记录最高进度，防止分批注册资源时圆环回缩
+  const [hiding, setHiding] = useState(false) // inizia dissolvenza
+  const [removed, setRemoved] = useState(false) // smontaggio completo
+  // Registra l'avanzamento massimo per evitare che l'anello si ritragga quando si registrano risorse a blocchi
   const peak = useRef(0)
   peak.current = Math.max(peak.current, Math.min(Math.max(progress, 0), 100))
 
@@ -19,7 +19,7 @@ export default function LoadingScreen() {
     if (progress >= 100) setReached(true)
   }, [progress])
 
-  // 到过 100% 后：停留片刻 → 淡出 → 卸载（一次性，锁定不受后续进度变化影响）
+  // Dopo aver raggiunto il 100%: pausa breve → dissolvenza → smontaggio (una tantum, bloccato e non influenzato da cambi successivi)
   useEffect(() => {
     if (!reached) return
     const t1 = setTimeout(() => setHiding(true), 400)

@@ -1,43 +1,43 @@
 ---
-title: 示例作品 · Example Work
+title: Lavoro di esempio · Example Work
 banner: /works/example/banner.jpg
 year: 2026
-role: 设计 / 开发
-tags: [互动项目, 示例标签]
+role: Design / Sviluppo
+tags: [Progetto interattivo, Tag di esempio]
 link: https://example.com
 ---
 
-> **这是一个作品详情模板。** 把本文件复制成 `src/content/works/<slug>.md`，其中
-> `<slug>` 要与 `src/data/works.js` 里某个作品 item 的 `slug` 一致，该作品点开后就会
-> 渲染成完整详情；否则详情页显示统一占位。本文件 slug 为 `example`，不对应任何作品，
-> 因此不会出现在线上——仅作参考。
+> **Questo è un modello per i dettagli del lavoro.** Copia questo file in `src/content/works/<slug>.md`, dove
+> `<slug>` corrisponde allo `slug` di un elemento in `src/data/works.ts`; una volta aperto, quel lavoro verrà
+> renderizzato con i dettagli completi, altrimenti la pagina dei dettagli mostrerà il segnaposto predefinito. Questo file ha slug `example` e non corrisponde a nessun lavoro,
+> quindi non apparirà online — serve solo come riferimento.
 
-## 小标题
+## Sottotitolo
 
-正文支持标准 Markdown：**加粗**、*斜体*、[外链](https://example.com)，以及列表：
+Il testo supporta il Markdown standard: **grassetto**, *corsivo*, [link esterno](https://example.com) ed elenchi:
 
-- 要点一
-- 要点二
-- 要点三
+- Punto uno
+- Punto due
+- Punto tre
 
-## 图片与视频
+## Immagini e video
 
-媒体放在 `public/works/<slug>/` 下，用 `/works/...` 绝对路径引用（`public/works/` 默认
-不入 git，见 `.gitignore`）：
+I media vanno inseriti in `public/works/<slug>/` e referenziati con percorso assoluto `/works/...` (`public/works/` di default
+è escluso da git, vedi `.gitignore`):
 
-![示例配图](/works/example/1.jpg)
+![Immagine di esempio](/works/example/1.jpg)
 
 <video src="/works/example/demo.mp4" autoplay muted loop playsinline></video>
 
 ---
 
-frontmatter 可用字段（均可选）：
+Campi frontmatter disponibili (tutti opzionali):
 
-| 字段 | 说明 |
+| Campo | Descrizione |
 | --- | --- |
-| `title` | 详情标题（缺省回退 works.js 里的作品名） |
-| `banner` | 顶部 banner 图路径（缺省用渐变占位） |
-| `year` | 年份 |
-| `role` | 角色 / 担当 |
-| `tags` | 标签数组，如 `[互动项目, 虎啸奖]` |
-| `link` | 外链，渲染成「访问作品」按钮 |
+| `title` | Titolo del dettaglio (in mancanza ricade sul nome del lavoro in `works.ts`) |
+| `banner` | Percorso immagine banner superiore (in mancanza usa segnaposto sfumato) |
+| `year` | Anno |
+| `role` | Ruolo / Incarico |
+| `tags` | Array di tag, es. `[Progetto interattivo, Premio]` |
+| `link` | Link esterno, renderizzato come pulsante «Visita il lavoro» |

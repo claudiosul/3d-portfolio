@@ -1,38 +1,38 @@
-# 用 intro3d 处理模型：可视化导出你的 me.glb（不用 Blender）
+# Elaborare il modello con intro3d: esporta visivamente il tuo me.glb (senza Blender)
 
-> 目标：不打开 Blender，直接在浏览器里的 **intro3d** 编辑器摆好模型和镜头，
-> 一键导出这个 3D 简历需要的 `me.glb`，替换进你 fork 的项目里。
-
----
-
-## 📺 先看视频
-
-👉 **[点此在 B 站观看视频教程](https://www.bilibili.com/video/BV1oF3U6oELF/)**
+> Obiettivo: senza aprire Blender, posiziona modello e camera direttamente nell'editor **intro3d** nel browser,
+> esporta con un clic il file `me.glb` richiesto da questo portfolio 3D e inseriscilo nel tuo progetto forkato.
 
 ---
 
-## 这是在干嘛（一分钟看懂）
+## 📺 Guarda prima il video
 
-这个简历的 3D 背景，本质是一个带**相机动画**和若干**焦点锚点**的 `me.glb`
-（原本要在 Blender 里做，见 [`CLAUDE.md`](../../CLAUDE.md)「Making it yours after a fork」）。
-**intro3d** 把这套东西变成了网页上的可视化操作：你摆好模型、拉好每个时间线节点的镜头，
-它就按本项目的规范帮你把相机动画和焦点锚点烘焙好，导出成能直接用的 `me.glb`。
+👉 **[Clicca qui per guardare il video tutorial su Bilibili](https://www.bilibili.com/video/BV1oF3U6oELF/)**
 
 ---
 
-## 导出之后要做的两件事
+## Cosa fa (spiegato in un minuto)
 
-1. **换模型文件**：把导出的 `me.glb` 放到 [`web/public/models/me.glb`](../../web/public/models/me.glb)（覆盖原来的）。
-2. **对齐焦点列表**：导出时 intro3d 会给你一份 `FOCUS_POINTS` 数组，把它填进
-   [`web/src/data/focusPoints.ts`](../../web/src/data/focusPoints.ts)，并让
-   [`web/src/ui/Resume.tsx`](../../web/src/ui/Resume.tsx) 里的简历条目数量和它对上
-   —— 节点数是动态的，两边必须一致（详见 CLAUDE.md）。
-
-然后 `cd web && npm run dev` 看效果即可。
+Lo sfondo 3D di questo curriculum è essenzialmente un file `me.glb` con **animazione della camera** e alcuni **ancoraggi di messa a fuoco**
+(originariamente realizzati in Blender, vedi [`CLAUDE.md`](../../CLAUDE.md) «Making it yours after a fork»).
+**intro3d** trasforma tutto questo in un'operazione visuale sul web: posizioni il modello, imposti l'inquadratura per ogni nodo della timeline,
+e lui effettua il baking dell'animazione camera e degli ancoraggi secondo le specifiche del progetto, esportando un `me.glb` pronto all'uso.
 
 ---
 
-## 常见问题
+## Due cose da fare dopo l'esportazione
 
-- **模型能显示，但节点 / 镜头对不上？** → 多半是 `focusPoints.ts` 的列表和 `Resume.tsx` 的条目数量没对齐，两边数量要一致。
-- **想手动微调镜头 / 光照 / 景深？** → 场景参数都在 [`web/src/scene/Scene.tsx`](../../web/src/scene/Scene.tsx) 顶部的常量里。
+1. **Sostituisci il file del modello**: metti il `me.glb` esportato in [`web/public/models/me.glb`](../../web/public/models/me.glb) (sovrascrivendo l'originale).
+2. **Allinea l'elenco dei punti di fuoco**: durante l'esportazione intro3d ti fornirà un array `FOCUS_POINTS`; inseriscilo in
+   [`web/src/data/focusPoints.ts`](../../web/src/data/focusPoints.ts) e assicurati che il numero di voci del curriculum in
+   [`web/src/ui/Resume.tsx`](../../web/src/ui/Resume.tsx) corrisponda
+   — il numero di nodi è dinamico e i due lati devono coincidere (dettagli in CLAUDE.md).
+
+Poi esegui `cd web && npm run dev` per vedere il risultato.
+
+---
+
+## Domande frequenti
+
+- **Il modello si vede, ma nodi / inquadrature non coincidono?** → Probabilmente l'elenco in `focusPoints.ts` e il numero di voci in `Resume.tsx` non sono allineati; devono avere la stessa quantità.
+- **Vuoi regolare manualmente camera / luci / profondità di campo?** → Tutti i parametri della scena sono nelle costanti in cima a [`web/src/scene/Scene.tsx`](../../web/src/scene/Scene.tsx).
