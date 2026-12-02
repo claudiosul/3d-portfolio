@@ -1,23 +1,27 @@
 import { motion } from 'framer-motion'
-import { ZooopLogo } from './ZooopLogo'
 import { SOCIAL_ICONS } from './SocialIcons'
 import { FOCUS_POINTS } from '../data/focusPoints'
 
 const SOCIAL_LINKS = [
   {
-    id: 'douyin',
-    label: 'Douyin',
-    href: 'https://www.douyin.com/user/MS4wLjABAAAAlmQDgHf0NlbsjrfWENm8LyrIikxSRRq7mzlzQSIStQJkV7Ju52B6A55zw5TUDU5d',
+    id: 'github',
+    label: 'GitHub',
+    href: 'https://github.com/claudiosul',
   },
   {
-    id: 'bilibili',
-    label: 'Bilibili',
-    href: 'https://space.bilibili.com/275344092?spm_id_from=333.937.0.0',
+    id: 'linkedin',
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/claudio-sulas/',
   },
   {
-    id: 'xiaohongshu',
-    label: 'Xiaohongshu',
-    href: 'https://www.xiaohongshu.com/user/profile/5ceba8c8000000000502fd69',
+    id: 'email',
+    label: 'Email · claudio.sulas@live.com',
+    href: 'mailto:claudio.sulas@live.com',
+  },
+  {
+    id: 'cv',
+    label: 'Curriculum Vitae (PDF)',
+    href: `${import.meta.env.BASE_URL}cv/CV_SULAS_1126.pdf`,
   },
 ]
 
@@ -44,49 +48,51 @@ const RESUME: Record<'en' | 'zh', { title: string; entries: ResumeEntry[] }> = {
     title: 'Résumé',
     entries: [
       {
-        period: '2013 – 2017',
-        place: 'Sun Yat-sen University',
-        role: 'B.S. in Software Engineering',
+        period: '2022',
+        place: 'Politecnico di Torino',
+        role: 'B.Sc. in Electronic Engineering',
+        logo: { src: `${import.meta.env.BASE_URL}images/polito.jpg`, alt: 'Politecnico di Torino' },
       },
       {
-        period: '2017 – 2020',
-        place: 'HOTSAR Studio · Shanghai',
-        role: 'Co-founder',
-        logo: { src: `${import.meta.env.BASE_URL}images/hotsar.jpg`, alt: 'HOTSAR' },
+        period: '2026',
+        place: 'Politecnico di Torino',
+        role: 'M.Sc. in ICT Engineering (ICT for Smart Societies)',
+        logo: { src: `${import.meta.env.BASE_URL}images/polito.jpg`, alt: 'Politecnico di Torino' },
+      },
+      {
+        period: '2024',
+        place: 'IoTail · Turin, Italy',
+        role: 'Distributed IoT Platform',
+        logo: { src: `${import.meta.env.BASE_URL}images/IoTail.png`, alt: 'IoTail' },
         points: [
-          'Co-founder · team of 20+',
-          'Clients: Alibaba brands, Tencent, NetEase, DiDi, China Resources, McDonald’s…',
-          'Work: development / creative direction / animation / team management',
+          'Built a distributed microservices IoT platform for smart pet kennels with real-time telemetry (MQTT, REST APIs), Dockerized deployment, and a booking app.',
         ],
       },
       {
-        period: '2020 – 2025',
-        place: 'Bad Printer Studio · Shenzhen',
-        role: 'Founder',
-        logo: { src: `${import.meta.env.BASE_URL}images/bp.png`, alt: 'Bad Printer Studio' },
+        period: '2025',
+        place: 'STMicroelectronics · Agrate Brianza, Italy',
+        role: 'R&D Intern',
+        logo: { src: `${import.meta.env.BASE_URL}images/ST.svg`, alt: 'STMicroelectronics' },
         points: [
-          'Founder · team of 14',
-          'Clients: Honor of Kings / Trip.com / ByteDance / Kuaishou / VIVO / Tecno / Xiaomi / IM Motors…',
-          'Work: team management / creative direction / animation / development',
+          'Developed SpoofingGEN, a Python simulation framework for physically coherent GNSS spoofing trajectories.',
+          'Designed GNSS/IMU sensor fusion algorithms and deployed embedded ML classifiers on automotive STM32 microcontrollers via STM32Cube.AI.',
+          'Co-inventor on a filed patent application for vehicular anti-spoofing detection.',
         ],
       },
       {
-        period: '2025 – Now',
-        place: 'Content Creator',
+        period: 'Skills & Links',
+        place: 'Core Stack & Connect',
         groups: [
           {
-            heading: '小郑还挺忙',
-            logoImg: `${import.meta.env.BASE_URL}images/buzyzheng.png`,
-            sub: 'tech-DIY creator',
-            items: ['120K on Douyin · 87K on Bilibili · 23K on Xiaohongshu'],
+            heading: 'Technical Skills',
+            sub: 'AI · Embedded · Full-Stack',
+            items: [
+              'Python (PyTorch, TensorFlow, Scikit-learn, OpenCV, FastAPI) · C · C++ · MATLAB · LabVIEW · STM32Cube.AI',
+              'React · TypeScript · Flutter · Docker · MQTT · SQL/NoSQL',
+            ],
             links: SOCIAL_LINKS,
           },
         ],
-      },
-      {
-        period: '2026 – Now',
-        place: 'Indie Developer',
-        groups: [{ logo: 'zooop', sub: 'AI creation platform', link: 'https://zooop.ai/' }],
       },
     ],
   },
@@ -94,49 +100,51 @@ const RESUME: Record<'en' | 'zh', { title: string; entries: ResumeEntry[] }> = {
     title: 'Résumé',
     entries: [
       {
-        period: '2013 – 2017',
-        place: 'Sun Yat-sen University',
-        role: 'Laurea triennale · Ingegneria del Software',
+        period: 'Formazione',
+        place: 'Politecnico di Torino',
+        role: 'B.Sc. in Electronic Engineering',
+        logo: { src: `${import.meta.env.BASE_URL}images/polito.jpg`, alt: 'Politecnico di Torino' },
       },
       {
-        period: '2017 – 2020',
-        place: 'HOTSAR Studio · Shanghai',
-        role: 'Co-fondatore',
-        logo: { src: `${import.meta.env.BASE_URL}images/hotsar.jpg`, alt: 'HOTSAR' },
+        period: '2026',
+        place: 'Politecnico di Torino',
+        role: 'M.Sc. in ICT Engineering (ICT for Smart Societies)',
+        logo: { src: `${import.meta.env.BASE_URL}images/polito.jpg`, alt: 'Politecnico di Torino' },
+      },
+      {
+        period: 'Progetto',
+        place: 'IoTail · Turin, Italy',
+        role: 'Piattaforma IoT Distribuita',
+        logo: { src: `${import.meta.env.BASE_URL}images/IoTail.png`, alt: 'IoTail' },
         points: [
-          'Co-fondatore, team di oltre 20 persone',
-          'Clienti: brand del gruppo Alibaba, Tencent, NetEase, DiDi, China Resources, McDonald’s…',
-          'Ruolo: sviluppo tecnico / direzione creativa / animazione / gestione del team',
+          'Sviluppo di una piattaforma IoT a microservizi per cucce smart con telemetria in tempo reale (MQTT, REST API), containerizzazione Docker e app di prenotazione.',
         ],
       },
       {
-        period: '2020 – 2025',
-        place: 'Bad Printer Studio · Shenzhen',
-        role: 'Fondatore',
-        logo: { src: `${import.meta.env.BASE_URL}images/bp.png`, alt: 'Bad Printer Studio' },
+        period: 'Esperienza',
+        place: 'STMicroelectronics · Agrate Brianza, Italy',
+        role: 'R&D Intern',
+        logo: { src: `${import.meta.env.BASE_URL}images/ST.svg`, alt: 'STMicroelectronics' },
         points: [
-          'Fondatore, team di 14 persone',
-          'Clienti: Honor of Kings / Trip.com / ByteDance / Kuaishou / VIVO / Tecno / Xiaomi…',
-          'Ruolo: gestione del team / direzione creativa / animazione / sviluppo tecnico',
+          'Sviluppo di SpoofingGEN (framework di simulazione Python per traiettorie di spoofing GNSS fisicamente coerenti).',
+          'Progettazione di algoritmi di sensor fusion GNSS/IMU e deployment di classificatori Machine Learning embedded su microcontrollori automotive STM32 tramite STM32Cube.AI.',
+          'Co-inventore di una domanda di brevetto depositata per il rilevamento anti-spoofing veicolare.',
         ],
       },
       {
-        period: '2025 – Oggi',
-        place: 'Content Creator',
+        period: 'Skill & Contatti',
+        place: 'Tech Stack & Link',
         groups: [
           {
-            heading: '小郑还挺忙',
-            logoImg: `${import.meta.env.BASE_URL}images/buzyzheng.png`,
-            sub: 'Creator tech DIY',
-            items: ['120K su Douyin · 87K su Bilibili · 23K su Xiaohongshu'],
+            heading: 'Competenze Principali',
+            sub: 'AI · Embedded · Full-Stack',
+            items: [
+              'Python (PyTorch, TensorFlow, Scikit-learn, OpenCV, FastAPI) · C · C++ · MATLAB · LabVIEW · STM32Cube.AI',
+              'React · TypeScript · Flutter · Docker · MQTT · SQL/NoSQL',
+            ],
             links: SOCIAL_LINKS,
           },
         ],
-      },
-      {
-        period: '2026 – Oggi',
-        place: 'Sviluppatore indipendente',
-        groups: [{ logo: 'zooop', sub: 'Piattaforma di creazione AI', link: 'https://zooop.ai/' }],
       },
     ],
   },
@@ -157,24 +165,13 @@ const itemV = {
 }
 
 function Group({ group }: { group: ResumeGroup }) {
-  const heading =
-    group.logo === 'zooop' ? (
-      <a
-        className="zooop-logo-link"
-        href={group.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="ZOOOP"
-      >
-        <ZooopLogo className="zooop-logo" animated />
-      </a>
-    ) : group.link ? (
-      <a className="about-link" href={group.link} target="_blank" rel="noopener noreferrer">
-        {group.heading}
-      </a>
-    ) : (
-      <span>{group.heading}</span>
-    )
+  const heading = group.link ? (
+    <a className="about-link" href={group.link} target="_blank" rel="noopener noreferrer">
+      {group.heading}
+    </a>
+  ) : (
+    <span>{group.heading}</span>
+  )
 
   return (
     <motion.div className="tl-group" variants={itemV}>

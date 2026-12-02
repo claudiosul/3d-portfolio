@@ -24,15 +24,15 @@ type Lang = 'en' | 'zh'
 
 const COPY = {
   en: {
-    title: 'About Sen',
+    title: 'Claudio Sulas',
     paragraphs: [
-      "I'm Sen — a creative technologist living where code meets art. I spend my days around coding, creativity, playful interaction & design, and CG work. I love studying and combining skills across different fields — to create, and to explore more possibilities.",
+      "Hi there, I'm Claudio — a chronically curious engineer powered by coffee. I spend my days teaching machines how to think, picking up new tech stacks just for the fun of it, connecting hardware with smart code and and making AI do cool things. If there’s a rabbit hole of new skills to learn, I’m already halfway down.",
     ],
   },
   zh: {
-    title: 'About Sen',
+    title: 'Claudio Sulas',
     paragraphs: [
-      'Sono Sen — un creative technologist che vive tra codice e arte. Lavoro quotidianamente con coding, creatività, interazioni e design originali e creazione CG; amo studiare e combinare competenze di ambiti diversi per creare ed esplorare nuove possibilità.',
+      "Laureato magistrale in ICT Engineering al Politecnico di Torino, specializzato in AI/ML, sensor fusion e sistemi embedded. Esperto nello sviluppo di pipeline end-to-end, dalla modellazione matematica e signal processing fino al deployment edge e alle architetture IoT full-stack.",
     ],
   },
 }
@@ -92,7 +92,7 @@ function LangToggle({ lang, onToggle }: { lang: Lang; onToggle: () => void }) {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>('zh')
+  const [lang, setLang] = useState<Lang>('en')
   const { scrollY } = useScroll()
   // Livello sezione lavori: usa l'avanzamento della cima della sezione dal fondo al centro del viewport per guidare oscuramento + sfocatura 3D
   const worksRef = useRef(null)
@@ -170,12 +170,12 @@ export default function App() {
         <span className="hero-mark bl">+</span>
         <span className="hero-mark br">+</span>
         <div className="hero-meta hm-tl">
-          <span className="hm-name">Sen Zheng</span>
-          <span>Creative Technologist</span>
+          <span className="hm-name">Claudio Sulas</span>
+          <span>ICT &amp; Electronic Engineer · AI &amp; Embedded ML Engineer</span>
         </div>
         <div className="hero-meta hm-tr">Portfolio — 2026</div>
-        <div className="hero-meta hm-bl">Code · Art · Play</div>
-        <div className="hero-meta hm-right">Based in Shenzhen</div>
+        <div className="hero-meta hm-bl">AI · Embedded ML · IoT</div>
+        <div className="hero-meta hm-right">Based in Turin, Italy</div>
       </motion.div>
 
       {/* Livello grana pellicola a schermo intero (fusione multiply) */}
