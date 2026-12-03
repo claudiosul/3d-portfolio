@@ -31,6 +31,133 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 BLEND_PATH = os.path.join(ROOT_DIR, "blender", "sen.blend")
 NEW_MODEL_PATH = os.path.join(ROOT_DIR, "blender", "claudio.glb")
 EXPORT_GLB_PATH = os.path.join(ROOT_DIR, "web", "public", "models", "me.glb")
+STICKERS_DIR = os.path.join(ROOT_DIR, "web", "public", "images", "stickers")
+
+# Configurazione sticker sul volto (modificabile da codice):
+# - file: nome file in web/public/images/stickers/
+# - anchor: 'focus-1'..'focus-5' oppure 'custom' con pos=(x, y, z)
+# - offset_local: (dx_right, dz_up) lungo il piano tangente alla pelle (in metri modello)
+# - width: larghezza dello sticker (in metri modello; altezza calcolata automaticamente dall'aspect ratio ritagliato)
+# - roll_deg: rotazione naturale sul piano del viso (+ antiorario, - orario)
+# - proj_dir: opzionale, direzione di proiezione esplicita (es. (0, 1, 0) per avvolgere il ponte del naso)
+# - holographic: True per lo sticker olografico (Python sul naso)
+STICKER_CONFIG = [
+    # Frame 50 (focus-1, B.Sc. Politecnico di Torino) — guancia sinistra alta (lato destro vista frontale)
+    {
+        "name": "sticker_polito",
+        "file": "polito.png",
+        "anchor": "focus-1",
+        "offset_local": (-0.072, -0.018),
+        "width": 0.08,
+        "roll_deg": -8.0,
+    },
+    # Frame 100 (focus-2, M.Sc. Politecnico di Torino) — guancia sinistra bassa
+    {
+        "name": "sticker_polito2",
+        "file": "polito2.png",
+        "anchor": "focus-2",
+        "offset_local": (-0.09, -0.008),
+        "width": 0.110,
+        "roll_deg": 12.0,
+    },
+    # Frame 150 (focus-3, IoTail) — guancia destra alta (lato sinistro vista frontale): iotail + iotail2 più piccolo
+    {
+        "name": "sticker_iotail",
+        "file": "iotail.png",
+        "anchor": "focus-3",
+        "offset_local": (0.005, 0.005),
+        "width": 0.165,
+        "roll_deg": 10.0,
+    },
+    {
+        "name": "sticker_iotail2",
+        "file": "iotail2.png",
+        "anchor": "focus-3",
+        "offset_local": (-0.065, 0.058),
+        "width": 0.072,
+        "roll_deg": -14.0,
+    },
+    # Frame 200 (focus-4, STMicroelectronics) — guancia destra bassa: st + st2 più piccolo
+    {
+        "name": "sticker_st",
+        "file": "st.png",
+        "anchor": "focus-4",
+        "offset_local": (0.01, 0.008),
+        "width": 0.1,
+        "roll_deg": -11.0,
+    },
+    {
+        "name": "sticker_st2",
+        "file": "st2.png",
+        "anchor": "focus-4",
+        "offset_local": (-0.048, -0.052),
+        "width": 0.065,
+        "roll_deg": 15.0,
+    },
+    # Frame 250 (focus-5, Skills) — Python sul ponte del naso (come ZOOOP nel riferimento), effetto olografico
+    {
+        "name": "sticker_python",
+        "file": "python.png",
+        "anchor": "focus-5",
+        "offset_local": (0.00, -0.014),
+        "width": 0.23,
+        "roll_deg": -2.0,
+        "proj_dir": (0.0, 1.0, -0.08),
+        "wrap_mode": "arc_length",
+        "holographic": True,
+    },
+    # Fronte — googledev e huggingface (sopra le sopracciglia, sotto i ricci)
+    {
+        "name": "sticker_googledev",
+        "file": "googledev.png",
+        "anchor": "custom",
+        "pos": (-0.162, -0.34, 0.638),
+        "proj_dir": (0.20, 0.96, -0.10),
+        "width": 0.1,
+        "roll_deg": 23.0,
+    },
+    {
+        "name": "sticker_huggingface",
+        "file": "huggingface.png",
+        "anchor": "custom",
+        "pos": (-0.060, -0.34, 0.624),
+        "proj_dir": (-0.22, 0.96, -0.10),
+        "width": 0.072,
+        "roll_deg": -11.0,
+    },
+]
+
+# Regolazioni manuali delle inquadrature chiave di CameraAction (modificabili da codice):
+# - frame 1: Hero iniziale (loc_y / loc_z per zoom e altezza)
+# - frame 50 (focus-1, B.Sc.) e frame 100 (focus-2, M.Sc.):
+#     orbit_azimuth_scale < 1.0 -> camera più frontale (riduce l'angolo laterale attorno al punto focale)
+#     delta_z > 0               -> camera più alta
+#     target_delta_z > 0        -> punto inquadrato leggermente più in alto sul viso
+#     dist_scale                -> distanza/zoom (< 1 più vicino, > 1 più lontano)
+CAMERA_SHOT_TWEAKS = {
+    1: {
+        "mode": "direct",
+        "loc_y": -3.35,
+        "loc_z": 0.34,
+    },
+    50: {
+        "mode": "orbit",
+        "focus_name": "focus-1",
+        "azimuth_scale": 0.65,   # più frontale (da ~42° a ~27°)
+        "delta_z": 0.22,         # camera più alta
+        "target_delta_z": 0.03,  # inquadra leggermente più in alto sulla guancia/occhio
+        "dist_scale": 1.00,
+    },
+    100: {
+        "mode": "orbit",
+        "focus_name": "focus-2",
+        "azimuth_scale": 0.50,   # più frontale (da ~84° a ~42°)
+        "delta_z": 0.22,         # camera più alta
+        "target_delta_z": 0.06,  # inquadra leggermente più in alto sulla guancia
+        "dist_scale": 1.15,      # leggero respiro per tenere naso/bocca ben visibili a sinistra
+        "comp_scale": 0.55,      # riduce l'offset laterale così il viso resta ben inquadrato
+    },
+}
 
 
 def ensure_object_mode():
@@ -415,16 +542,7 @@ def carve_sculpted_eye_faces(mesh_obj, pix, w, h, eyes_info):
     mesh.update()
 
 
-def adjust_initial_camera_zoom(cam_obj, target_y=-3.35, target_z=0.34):
-    """
-    Avvicina leggermente il solo keyframe iniziale (frame 1) di CameraAction in modo
-    che il bordo inferiore del busto scenda oltre il bordo inferiore dello schermo
-    (nessun vuoto sotto il busto), mantenendo margine sopra i capelli e lasciando
-    invariate tutte le inquadrature successive (frame 50..350).
-    """
-    if not cam_obj or not cam_obj.animation_data or not cam_obj.animation_data.action:
-        return
-    act = cam_obj.animation_data.action
+def get_action_fcurves(act):
     fcurves = []
     if hasattr(act, "layers"):
         for layer in act.layers:
@@ -433,19 +551,453 @@ def adjust_initial_camera_zoom(cam_obj, target_y=-3.35, target_z=0.34):
                     fcurves.extend(bag.fcurves)
     elif hasattr(act, "fcurves"):
         fcurves.extend(act.fcurves)
+    return fcurves
 
+
+def set_keyframe_value(fcurves, data_path, array_index, frame, new_val):
     for fc in fcurves:
-        if fc.data_path != "location" or fc.array_index not in (1, 2):
+        if fc.data_path != data_path or fc.array_index != array_index:
             continue
-        new_val = target_y if fc.array_index == 1 else target_z
         for kp in fc.keyframe_points:
-            if abs(kp.co.x - 1.0) < 0.5:
+            if abs(kp.co.x - float(frame)) < 0.5:
                 dy = new_val - kp.co.y
                 kp.co.y = new_val
                 kp.handle_left.y += dy
                 kp.handle_right.y += dy
         fc.update()
-    print(f"  [Camera] Frame 1 zoommato: y={target_y}, z={target_z} (nessun vuoto sotto il busto).")
+
+
+def apply_camera_shot_tweaks(cam_obj):
+    """
+    Applica le regolazioni definite in CAMERA_SHOT_TWEAKS ai singoli keyframe
+    di CameraAction (frame 1 Hero + frame 50/100 Education), mantenendo
+    invariati tutti gli altri keyframe.
+    """
+    if not cam_obj or not cam_obj.animation_data or not cam_obj.animation_data.action:
+        return
+    scene = bpy.context.scene
+    act = cam_obj.animation_data.action
+    fcurves = get_action_fcurves(act)
+
+    for frame, cfg in CAMERA_SHOT_TWEAKS.items():
+        if cfg["mode"] == "direct":
+            if "loc_x" in cfg:
+                set_keyframe_value(fcurves, "location", 0, frame, cfg["loc_x"])
+            if "loc_y" in cfg:
+                set_keyframe_value(fcurves, "location", 1, frame, cfg["loc_y"])
+            if "loc_z" in cfg:
+                set_keyframe_value(fcurves, "location", 2, frame, cfg["loc_z"])
+            print(f"  [Camera] Frame {frame:3d} regolato: y={cfg.get('loc_y')}, z={cfg.get('loc_z')}")
+
+        elif cfg["mode"] == "orbit":
+            scene.frame_set(frame)
+            bpy.context.view_layer.update()
+            cam_loc = cam_obj.matrix_world.translation.copy()
+            cam_rot = cam_obj.matrix_world.to_euler()
+
+            fobj = bpy.data.objects.get(cfg["focus_name"])
+            if fobj is None:
+                continue
+            target = fobj.matrix_world.translation.copy()
+            # Vettore dal punto focale alla camera
+            rel = cam_loc - target
+            horiz_dist = math.hypot(rel.x, rel.y) * cfg.get("dist_scale", 1.0)
+            # Azimut rispetto a -Y (fronte = 0 rad, lato destro +X = +pi/2)
+            orig_az = math.atan2(rel.x, -rel.y)
+            new_az = orig_az * cfg.get("azimuth_scale", 1.0)
+
+            new_target = target.copy()
+            new_target.z += cfg.get("target_delta_z", 0.0)
+
+            new_loc = Vector((
+                new_target.x + horiz_dist * math.sin(new_az),
+                new_target.y - horiz_dist * math.cos(new_az),
+                cam_loc.z + cfg.get("delta_z", 0.0),
+            ))
+
+            # Calcola la rotazione esatta per guardare new_target da new_loc, mantenendo continuità di Euler
+            # (preservando l'offset compositivo sinistra/destra scalabile via comp_scale)
+            cs = cfg.get("comp_scale", 1.0)
+            orig_look = (target - cam_loc).to_track_quat("-Z", "Y").to_euler("XYZ", cam_rot)
+            comp_offset = Vector((
+                (cam_rot.x - orig_look.x) * cs,
+                (cam_rot.y - orig_look.y) * cs,
+                (cam_rot.z - orig_look.z) * cs,
+            ))
+            new_look = (new_target - new_loc).to_track_quat("-Z", "Y").to_euler("XYZ", cam_rot)
+            new_rot = Vector((
+                new_look.x + comp_offset.x,
+                new_look.y + comp_offset.y,
+                new_look.z + comp_offset.z,
+            ))
+
+            for i in range(3):
+                set_keyframe_value(fcurves, "location", i, frame, new_loc[i])
+                set_keyframe_value(fcurves, "rotation_euler", i, frame, new_rot[i])
+
+            print(
+                f"  [Camera] Frame {frame:3d} ({cfg['focus_name']}): "
+                f"az {math.degrees(orig_az):.1f}°→{math.degrees(new_az):.1f}°, "
+                f"loc {tuple(round(v, 3) for v in cam_loc)}→{tuple(round(v, 3) for v in new_loc)}"
+            )
+
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+
+
+def load_trimmed_sticker_image(filepath, name, max_size=512):
+    """
+    Carica una PNG trasparente, ritaglia automaticamente i margini trasparenti
+    (lasciando un piccolo margine di 4px), ridimensiona il lato lungo a max_size
+    e la impacchetta in Blender. Restituisce (bpy_image, aspect_ratio_w_over_h).
+    """
+    raw = bpy.data.images.load(filepath, check_existing=False)
+    w, h = raw.size[0], raw.size[1]
+    pix = np.array(raw.pixels[:], dtype=np.float32).reshape((h, w, 4))
+    bpy.data.images.remove(raw)
+
+    # Trova bounding box dei pixel non trasparenti (alpha > 0.02)
+    mask = pix[:, :, 3] > 0.02
+    ys, xs = np.where(mask)
+    if len(xs) > 0 and len(ys) > 0:
+        pad = 6
+        x0 = max(0, int(xs.min()) - pad)
+        x1 = min(w, int(xs.max()) + 1 + pad)
+        y0 = max(0, int(ys.min()) - pad)
+        y1 = min(h, int(ys.max()) + 1 + pad)
+        pix = pix[y0:y1, x0:x1, :]
+
+    ch, cw = pix.shape[0], pix.shape[1]
+    aspect = float(cw) / float(max(ch, 1))
+
+    # Ridimensiona con campionamento bilineare semplice se supera max_size
+    if max(cw, ch) > max_size:
+        scale = max_size / float(max(cw, ch))
+        nw = max(2, int(round(cw * scale)))
+        nh = max(2, int(round(ch * scale)))
+        y_idx = np.linspace(0, ch - 1, nh)
+        x_idx = np.linspace(0, cw - 1, nw)
+        yi0 = np.floor(y_idx).astype(np.int32)
+        xi0 = np.floor(x_idx).astype(np.int32)
+        yi1 = np.minimum(yi0 + 1, ch - 1)
+        xi1 = np.minimum(xi0 + 1, cw - 1)
+        fy = (y_idx - yi0)[:, None, None]
+        fx = (x_idx - xi0)[None, :, None]
+        p00 = pix[yi0[:, None], xi0[None, :]]
+        p01 = pix[yi0[:, None], xi1[None, :]]
+        p10 = pix[yi1[:, None], xi0[None, :]]
+        p11 = pix[yi1[:, None], xi1[None, :]]
+        pix = (
+            p00 * (1 - fy) * (1 - fx)
+            + p01 * (1 - fy) * fx
+            + p10 * fy * (1 - fx)
+            + p11 * fy * fx
+        ).astype(np.float32)
+        ch, cw = nh, nw
+
+    img = bpy.data.images.new(name=name, width=cw, height=ch, alpha=True)
+    img.colorspace_settings.name = "sRGB"
+    img.pixels.foreach_set(np.ascontiguousarray(pix).ravel())
+    img.pack()
+    return img, aspect
+
+
+def create_face_stickers(face_mesh, cam_obj):
+    """
+    Crea i piani suddivisi per tutti gli sticker definiti in STICKER_CONFIG,
+    li proietta con Shrinkwrap (PROJECT) esattamente sulla superficie curva del viso
+    di claudio.glb, li imparenta al volto e restituisce la lista degli oggetti creati.
+    """
+    sticker_objs = []
+    if not os.path.isdir(STICKERS_DIR):
+        print(f"  [Stickers] Cartella non trovata: {STICKERS_DIR}")
+        return sticker_objs
+
+    scene = bpy.context.scene
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+
+    # Mappa frame per determinare la direzione naturale di vista verso ciascun anchor
+    anchor_frames = {
+        "focus-1": 50,
+        "focus-2": 100,
+        "focus-3": 150,
+        "focus-4": 200,
+        "focus-5": 250,
+    }
+
+    # Salva i centri 3D effettivi degli sticker principali per riallineare focus-1..5 al termine del loop
+    focus_updates = {}
+
+    for cfg in STICKER_CONFIG:
+        fpath = os.path.join(STICKERS_DIR, cfg["file"])
+        if not os.path.isfile(fpath):
+            print(f"  [Stickers] File mancante, saltato: {fpath}")
+            continue
+
+        img, aspect = load_trimmed_sticker_image(fpath, name=f"Tex_{cfg['name']}", max_size=512)
+        width = float(cfg["width"])
+        height = width / max(aspect, 0.1)
+
+        # Determina punto base sulla superficie del viso e direzione di proiezione verso l'interno
+        anchor = cfg["anchor"]
+        if anchor == "custom":
+            start_pt = Vector(cfg["pos"])
+            proj_dir = Vector(cfg["proj_dir"]).normalized()
+            hit, hit_loc, hit_norm, _ = face_mesh.ray_cast(start_pt - proj_dir * 0.25, proj_dir, distance=1.5)
+            if not hit:
+                print(f"  [Stickers] Raycast fallito per {cfg['name']}, saltato.")
+                continue
+            surf_pt = hit_loc
+            surf_n = (-proj_dir).normalized() if "proj_dir" in cfg else hit_norm.normalized()
+        else:
+            fobj = bpy.data.objects.get(anchor)
+            if fobj is None:
+                print(f"  [Stickers] Anchor {anchor} non trovato per {cfg['name']}, saltato.")
+                continue
+            surf_pt = fobj.matrix_world.translation.copy()
+            if "proj_dir" in cfg:
+                proj_dir = Vector(cfg["proj_dir"]).normalized()
+                # Ri-proietta sulla superficie lungo proj_dir
+                hit, hit_loc, hit_norm, _ = face_mesh.ray_cast(surf_pt - proj_dir * 0.3, proj_dir, distance=1.5)
+                if hit:
+                    surf_pt = hit_loc
+                surf_n = (-proj_dir).normalized()
+            else:
+                # Usa la normale locale della pelle + direzione verso la camera del frame corrispondente
+                fr = anchor_frames.get(anchor, 1)
+                scene.frame_set(fr)
+                bpy.context.view_layer.update()
+                cam_pos = cam_obj.matrix_world.translation.copy()
+                to_cam = (cam_pos - surf_pt).normalized()
+                # Ottieni la normale della pelle al punto anchor
+                hit, hit_loc, hit_norm, _ = face_mesh.ray_cast(surf_pt + to_cam * 0.3, -to_cam, distance=1.5)
+                if hit:
+                    surf_pt = hit_loc
+                    # Media tra normale pelle (70%) e direzione camera (30%) per proiezione pulita senza schiacciamenti
+                    surf_n = (hit_norm.normalized() * 0.70 + to_cam * 0.30).normalized()
+                else:
+                    surf_n = to_cam
+                scene.frame_set(1)
+                bpy.context.view_layer.update()
+
+        # Costruisci base tangente (right, up, surf_n) dove +Z locale del piano = surf_n (uscente dalla faccia)
+        world_up = Vector((0.0, 0.0, 1.0))
+        right = world_up.cross(surf_n)
+        if right.length < 1e-4:
+            right = Vector((1.0, 0.0, 0.0))
+        right.normalize()
+        up = surf_n.cross(right).normalized()
+
+        # Applica eventuale offset sul piano tangente (dx_right, dz_up) e ri-proietta sulla pelle
+        dx, dz = cfg.get("offset_local", (0.0, 0.0))
+        if abs(dx) > 1e-5 or abs(dz) > 1e-5:
+            shifted = surf_pt + right * dx + up * dz
+            hit, hit_loc, hit_norm, _ = face_mesh.ray_cast(shifted + surf_n * 0.25, -surf_n, distance=1.0)
+            if hit:
+                surf_pt = hit_loc
+                if "proj_dir" not in cfg:
+                    surf_n = (hit_norm.normalized() * 0.75 + surf_n * 0.25).normalized()
+                    right = world_up.cross(surf_n).normalized()
+                    up = surf_n.cross(right).normalized()
+
+        # Applica roll naturale (rotazione sul piano della guancia)
+        roll = math.radians(cfg.get("roll_deg", 0.0))
+        r_rot = right * math.cos(roll) + up * math.sin(roll)
+        u_rot = -right * math.sin(roll) + up * math.cos(roll)
+
+        if cfg.get("wrap_mode") == "arc_length":
+            # Wrapping isometrico a lunghezza d'arco 3D (come uno sticker reale inestensibile sul naso):
+            # ogni millimetro orizzontale della texture corrisponde esattamente a 1 mm reale lungo la curva del naso -> ZERO stretching!
+            nx, ny = 40, 16
+            half_w = width * 0.5
+            half_h = height * 0.5
+            n_scan = 201
+            t_samples = np.linspace(-width * 0.85, width * 0.85, n_scan)
+            mid_idx = n_scan // 2
+
+            grid_pts = []
+            for j in range(ny + 1):
+                v_frac = j / float(ny)
+                dv = (v_frac - 0.5) * height
+                row_origin = surf_pt + u_rot * dv
+
+                # Campiona il profilo reale del naso/guance lungo questa riga
+                pts = []
+                nrms = []
+                valid = []
+                for t in t_samples:
+                    ray_start = row_origin + r_rot * float(t) + surf_n * 0.25
+                    hit, hloc, hnorm, _ = face_mesh.ray_cast(ray_start, -surf_n, distance=1.0)
+                    if hit:
+                        pts.append(hloc)
+                        nrms.append(hnorm.normalized())
+                        valid.append(True)
+                    else:
+                        pts.append(row_origin + r_rot * float(t))
+                        nrms.append(surf_n.copy())
+                        valid.append(False)
+
+                # Calcola la lunghezza d'arco 3D reale partendo dal centro del naso (mid_idx -> s = 0)
+                arc = np.zeros(n_scan, dtype=np.float64)
+                for k in range(mid_idx + 1, n_scan):
+                    arc[k] = arc[k - 1] + (pts[k] - pts[k - 1]).length
+                for k in range(mid_idx - 1, -1, -1):
+                    arc[k] = arc[k + 1] - (pts[k + 1] - pts[k]).length
+
+                # Campiona i punti esattamente a s_target in [-half_w, +half_w]
+                row_verts = []
+                for i in range(nx + 1):
+                    u_frac = i / float(nx)
+                    s_target = (u_frac - 0.5) * width
+                    idx = int(np.searchsorted(arc, s_target))
+                    if idx <= 0:
+                        p = pts[0]
+                        n = nrms[0]
+                    elif idx >= n_scan:
+                        p = pts[-1]
+                        n = nrms[-1]
+                    else:
+                        s0, s1 = arc[idx - 1], arc[idx]
+                        alpha = (s_target - s0) / max(s1 - s0, 1e-8)
+                        p = pts[idx - 1].lerp(pts[idx], alpha)
+                        n = nrms[idx - 1].lerp(nrms[idx], alpha).normalized()
+                    # Offset 2.4 mm lungo la normale locale (sfumata con surf_n per evitare pieghe sui lati ripidi)
+                    out_n = (n * 0.75 + surf_n * 0.25).normalized()
+                    row_verts.append(p + out_n * 0.0024)
+                grid_pts.append(row_verts)
+
+            bm = bmesh.new()
+            bm_grid = [[bm.verts.new(grid_pts[j][i]) for i in range(nx + 1)] for j in range(ny + 1)]
+            uv_layer = bm.loops.layers.uv.new("UVMap")
+            for j in range(ny):
+                for i in range(nx):
+                    f = bm.faces.new((
+                        bm_grid[j][i],
+                        bm_grid[j][i + 1],
+                        bm_grid[j + 1][i + 1],
+                        bm_grid[j + 1][i],
+                    ))
+                    f.smooth = True
+                    uvs = (
+                        (i / float(nx), j / float(ny)),
+                        ((i + 1) / float(nx), j / float(ny)),
+                        ((i + 1) / float(nx), (j + 1) / float(ny)),
+                        (i / float(nx), (j + 1) / float(ny)),
+                    )
+                    for loop, uv in zip(f.loops, uvs):
+                        loop[uv_layer].uv = uv
+            bm.normal_update()
+            me = bpy.data.meshes.new(cfg["name"])
+            bm.to_mesh(me)
+            bm.free()
+
+            sobj = bpy.data.objects.new(cfg["name"], me)
+            bpy.context.collection.objects.link(sobj)
+        else:
+            # Crea una griglia suddivisa (20x20) centrata sull'origine locale, con UV [0..1]
+            bm = bmesh.new()
+            bmesh.ops.create_grid(bm, x_segments=20, y_segments=20, size=0.5)
+            uv_layer = bm.loops.layers.uv.new("UVMap")
+            for v in bm.verts:
+                v.co.x *= width
+                v.co.y *= height
+            for f in bm.faces:
+                f.smooth = True
+                for l in f.loops:
+                    u = (l.vert.co.x / width) + 0.5
+                    v_c = (l.vert.co.y / height) + 0.5
+                    l[uv_layer].uv = (u, v_c)
+
+            me = bpy.data.meshes.new(cfg["name"])
+            bm.to_mesh(me)
+            bm.free()
+
+            sobj = bpy.data.objects.new(cfg["name"], me)
+            bpy.context.collection.objects.link(sobj)
+
+            # Posiziona il piano leggermente davanti alla pelle (0.06m lungo surf_n) pronto per Shrinkwrap PROJECT
+            from mathutils import Matrix
+            rot_mat = Matrix((
+                (r_rot.x, u_rot.x, surf_n.x, 0.0),
+                (r_rot.y, u_rot.y, surf_n.y, 0.0),
+                (r_rot.z, u_rot.z, surf_n.z, 0.0),
+                (0.0,     0.0,     0.0,      1.0),
+            ))
+            sobj.matrix_world = Matrix.Translation(surf_pt + surf_n * 0.06) @ rot_mat
+            bpy.context.view_layer.update()
+
+            # Proietta sulla superficie curva del volto con Shrinkwrap PROJECT (zero distorsione del logo!)
+            mod = sobj.modifiers.new(name="WrapToFace", type="SHRINKWRAP")
+            mod.wrap_method = "PROJECT"
+            mod.use_project_z = True
+            mod.use_negative_direction = True
+            mod.use_positive_direction = True
+            mod.target = face_mesh
+            mod.offset = 0.0024  # 2.4 mm sopra la pelle -> zero z-fighting
+
+            select_only([sobj], active=sobj)
+            with bpy.context.temp_override(
+                object=sobj,
+                active_object=sobj,
+                selected_objects=[sobj],
+                selected_editable_objects=[sobj],
+            ):
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+
+        # Materiale sticker PBR con trasparenza Alpha
+        mat = bpy.data.materials.new(name=f"Mat_{cfg['name']}")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+
+        out_n = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        tex.extension = "CLIP"
+
+        if cfg.get("holographic"):
+            # Base metallica/lucida per lo sticker olografico Python (potenziato con iridescenza view-only in Scene.tsx)
+            bsdf.inputs["Metallic"].default_value = 0.45
+            bsdf.inputs["Roughness"].default_value = 0.22
+            if "Coat Weight" in bsdf.inputs:
+                bsdf.inputs["Coat Weight"].default_value = 0.85
+            if "Coat Roughness" in bsdf.inputs:
+                bsdf.inputs["Coat Roughness"].default_value = 0.12
+        else:
+            # Sticker carta opaca: evita abbagliamenti bianchi quando colpito dalla luce laterale
+            bsdf.inputs["Metallic"].default_value = 0.0
+            bsdf.inputs["Roughness"].default_value = 0.92
+            if "Coat Weight" in bsdf.inputs:
+                bsdf.inputs["Coat Weight"].default_value = 0.0
+
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+        nt.links.new(bsdf.outputs["BSDF"], out_n.inputs["Surface"])
+
+        me.materials.append(mat)
+        sticker_objs.append(sobj)
+
+        if anchor in ("focus-1", "focus-2") and anchor not in focus_updates:
+            focus_updates[anchor] = surf_pt.copy()
+
+        print(
+            f"  [Stickers] Creato {cfg['name']} ({cfg['file']}, {width*100:.1f}x{height*100:.1f}cm, "
+            f"roll={cfg.get('roll_deg', 0)}°) su {anchor}"
+        )
+
+    # Riallinea automaticamente ogni Empty focus-* al centro 3D effettivo del suo sticker principale
+    for anchor_name, target_pt in focus_updates.items():
+        fobj_sync = bpy.data.objects.get(anchor_name)
+        if fobj_sync is not None:
+            mw_f = fobj_sync.matrix_world.copy()
+            fobj_sync.parent = None
+            fobj_sync.matrix_world = mw_f
+            fobj_sync.location = target_pt
+            print(f"  [Focus->Sticker] {anchor_name} allineato al centro dello sticker: {tuple(round(x, 4) for x in target_pt)}")
+
+    return sticker_objs
 
 
 def snap_focus_points_to_face(new_mesh, cam_obj, focus_objs):
@@ -631,10 +1183,14 @@ def main():
 
     carve_sculpted_eye_faces(new_mesh, pix, w, h, eyes_info)
 
-    # Zoomma leggermente il solo frame 1 della camera per nascondere il vuoto sotto il busto
+    # Applica le regolazioni camera definite in CAMERA_SHOT_TWEAKS (frame 1, 50, 100) e aggancia focus-0..5
     if camera_objs:
-        adjust_initial_camera_zoom(camera_objs[0], target_y=-3.35, target_z=0.34)
+        apply_camera_shot_tweaks(camera_objs[0])
         snap_focus_points_to_face(new_mesh, camera_objs[0], focus_objs)
+
+    # Crea e applica gli sticker personalizzati sul volto di claudio.glb (dopo aver agganciato i focus-1..5!)
+    print("[5b/7] Applicazione sticker sul volto...")
+    new_sticker_objs = create_face_stickers(new_mesh, camera_objs[0] if camera_objs else None)
 
     # 6. Sostituzione corpo originale e parenting
     print("[6/7] Rimozione vecchio modello/occhi e parenting nuovi occhi e punti focali...")
@@ -674,7 +1230,7 @@ def main():
             f.matrix_parent_inverse = new_mesh.matrix_world.inverted()
             f.matrix_world = saved_focus_mw[f]
 
-        for e in new_eye_objs:
+        for e in new_eye_objs + new_sticker_objs:
             mw = e.matrix_world.copy()
             e.parent = new_mesh
             e.matrix_parent_inverse = new_mesh.matrix_world.inverted()
@@ -684,7 +1240,7 @@ def main():
 
     # 7. Esportazione GLB
     print(f"[7/7] Esportazione GLB in {EXPORT_GLB_PATH}...")
-    export_objs = [new_mesh] + new_eye_objs + keep_focus + camera_objs
+    export_objs = [new_mesh] + new_eye_objs + new_sticker_objs + keep_focus + camera_objs
     if armature is not None:
         export_objs.append(armature)
 

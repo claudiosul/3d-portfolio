@@ -68,16 +68,16 @@ function GradientBackground() {
 // Tutte le luci (ambiente HDRI + emisferica + direzionali principale/riempimento)
 function Lights() {
   const c = {
-    envIntensity: 0.85,
-    hemiIntensity: 1.15,
+    envIntensity: 0.55,
+    hemiIntensity: 0.85,
     hemiSky: '#ffffff',
     hemiGround: '#404040',
-    keyIntensity: 2.35,
-    keyColor: '#ffd9c6',
-    keyPos: [5, 8, 5] as [number, number, number],
-    fillIntensity: 2.25,
-    fillColor: '#9fc6ff',
-    fillPos: [-5, 4, -4] as [number, number, number],
+    keyIntensity: 1.35,
+    keyColor: '#ffe3d4',
+    keyPos: [4, 7, 5] as [number, number, number],
+    fillIntensity: 1.25,
+    fillColor: '#b3d0ff',
+    fillPos: [-5, 4, -3] as [number, number, number],
   }
 
   return (
@@ -158,8 +158,72 @@ function Man2({
     let focusNode: any = null
     clone.traverse((o: any) => {
       if (o.isMesh) {
-        o.castShadow = true
+        const isSticker = /^sticker/i.test(o.name)
+        o.castShadow = !isSticker
         o.receiveShadow = true
+        if (isSticker) {
+          const mats = Array.isArray(o.material) ? o.material : [o.material]
+          if (o.name === 'sticker_python' && mats[0]) {
+            const orig = mats[0]
+            const holoMat = new THREE.MeshPhysicalMaterial({
+              map: orig.map || null,
+              transparent: true,
+              alphaTest: 0.12,
+              depthWrite: true,
+              polygonOffset: true,
+              polygonOffsetFactor: -1,
+              metalness: 0.18,
+              roughness: 0.30,
+              clearcoat: 0.75,
+              clearcoatRoughness: 0.14,
+              envMapIntensity: 0.65,
+            })
+            holoMat.onBeforeCompile = (shader) => {
+              shader.fragmentShader = shader.fragmentShader.replace(
+                '#include <dithering_fragment>',
+                `
+                // Olografia realistica SOLO sullo sfondo bianco dello sticker (logo/testo nero nitido),
+                // dipendente esclusivamente dall'angolo di vista (nessuna animazione temporale)
+                vec3 hN = normalize(vNormal);
+                vec3 hV = normalize(vViewPosition);
+                float hNdotV = clamp(dot(hN, hV), 0.0, 1.0);
+                vec3 hR = reflect(-hV, hN);
+                float hAngle = (1.0 - hNdotV) * 4.2 + hR.x * 2.4 + hR.y * 1.4;
+                float hPhase = hAngle + vMapUv.x * 1.8 + vMapUv.y * 0.6;
+                // Spettro olografico perlato/prismatico (ciano -> viola -> rosa -> oro -> menta)
+                vec3 hSpectrum = 0.52 + 0.48 * cos(6.28318 * (hPhase + vec3(0.0, 0.33, 0.67)));
+                // Maschera: 1.0 sullo sfondo bianco, 0.0 sull'inchiostro nero del logo e della scritta Python
+                float hLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+                float hWhiteMask = smoothstep(0.32, 0.72, hLum);
+                float hViewMix = 0.48 + 0.37 * pow(1.0 - hNdotV, 1.15);
+                // Sostituisce il bianco piatto con lamina olografica conservando l'ombreggiatura della scena
+                float hLight = clamp(dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114)), 0.25, 1.05);
+                vec3 hFoil = mix(vec3(0.86, 0.88, 0.92), hSpectrum, hViewMix) * hLight * 0.95;
+                gl_FragColor.rgb = mix(gl_FragColor.rgb, hFoil, hWhiteMask);
+                #include <dithering_fragment>
+                `
+              )
+            }
+            holoMat.customProgramCacheKey = () => 'sticker-python-holo-whitebg-v3'
+            o.material = holoMat
+          } else {
+            mats.forEach((m: any) => {
+              if (!m) return
+              // Finitura carta opaca anti-riflesso: abbassa leggermente il bianco puro per non attivare il Bloom sopra le scritte sottili
+              m.transparent = true
+              m.alphaTest = 0.12
+              m.depthWrite = true
+              m.polygonOffset = true
+              m.polygonOffsetFactor = -1
+              m.roughness = 0.94
+              m.metalness = 0.0
+              if (m.color) m.color.setRGB(0.84, 0.84, 0.84)
+              if ('clearcoat' in m) m.clearcoat = 0.0
+              if ('envMapIntensity' in m) m.envMapIntensity = 0.22
+              m.needsUpdate = true
+            })
+          }
+        }
       }
       if (o.isCamera) glbCam = o
       // Ancoraggio home: compatibile con il vecchio nome focus-start e la nomenclatura uniforme intro3d focus-0
@@ -267,8 +331,8 @@ function Man2({
   // Rilevamento = puntatore touch o viewport stretto (≤640px, coerente con il breakpoint mobile).
   const isMobile = useRef(
     typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches === true ||
-        window.innerWidth <= 640)
+    (window.matchMedia?.('(pointer: coarse)').matches === true ||
+      window.innerWidth <= 640)
   )
 
   // Elementi DOM ancoraggio curriculum (determinano il segmento attualmente riprodotto)

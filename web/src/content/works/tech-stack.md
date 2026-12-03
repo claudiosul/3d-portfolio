@@ -9,7 +9,7 @@ link: https://github.com/claudiosul
 **Email:** [claudio.sulas@live.com](mailto:claudio.sulas@live.com)  
 **LinkedIn:** [linkedin.com/in/claudio-sulas](https://www.linkedin.com/in/claudio-sulas/)  
 **GitHub:** [github.com/claudiosul](https://github.com/claudiosul)  
-**CV (PDF):** [CV_SULAS_1126.pdf](/cv/CV_SULAS_1126.pdf)
+**CV (PDF):** [CV_SULAS.pdf](/cv/CV_SULAS.pdf)
 
 ## Technical Skills
 

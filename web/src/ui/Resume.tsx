@@ -21,7 +21,7 @@ const SOCIAL_LINKS = [
   {
     id: 'cv',
     label: 'Curriculum Vitae (PDF)',
-    href: `${import.meta.env.BASE_URL}cv/CV_SULAS_1126.pdf`,
+    href: `${import.meta.env.BASE_URL}cv/CV_SULAS.pdf`,
   },
 ]
 
