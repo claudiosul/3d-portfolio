@@ -699,3 +699,5 @@ export default function Scene() {
     </>
   )
 }
+
+useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)

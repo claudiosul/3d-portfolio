@@ -1238,8 +1238,37 @@ def main():
 
     bpy.context.view_layer.update()
 
-    # 7. Esportazione GLB
-    print(f"[7/7] Esportazione GLB in {EXPORT_GLB_PATH}...")
+    # 6b. Ottimizzazione per il web (Decimate sul corpo + ridimensionamento texture 4K -> 2K)
+    print("[6b/7] Ottimizzazione geometria e texture per caricamento rapido su web/mobile...")
+    # Decimazione leggera del corpo (da ~1.98M a ~160K triangoli: identico visivamente, 12x più leggero)
+    dec = new_mesh.modifiers.new(name="WebDecimate", type="DECIMATE")
+    dec.decimate_type = "COLLAPSE"
+    dec.ratio = 0.08
+    dec.use_collapse_triangulate = True
+    select_only([new_mesh], active=new_mesh)
+    with bpy.context.temp_override(
+        object=new_mesh,
+        active_object=new_mesh,
+        selected_objects=[new_mesh],
+        selected_editable_objects=[new_mesh],
+    ):
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+    print(f"  Corpo decimato: {len(new_mesh.data.vertices)} vertici, {len(new_mesh.data.polygons)} poligoni")
+
+    # Ridimensiona le texture 4K del corpo a 2048x2048 (4x meno VRAM su iPhone/mobile)
+    for mat in new_mesh.data.materials:
+        if not mat or not mat.node_tree:
+            continue
+        for node in mat.node_tree.nodes:
+            if node.type == "TEX_IMAGE" and node.image:
+                im = node.image
+                if max(im.size[0], im.size[1]) > 2048:
+                    print(f"  Ridimensionamento texture {im.name}: {im.size[0]}x{im.size[1]} -> 2048x2048")
+                    im.scale(2048, 2048)
+                    im.pack()
+
+    # 7. Esportazione GLB ottimizzata (Draco + WebP)
+    print(f"[7/7] Esportazione GLB ottimizzato in {EXPORT_GLB_PATH}...")
     export_objs = [new_mesh] + new_eye_objs + new_sticker_objs + keep_focus + camera_objs
     if armature is not None:
         export_objs.append(armature)
@@ -1260,6 +1289,13 @@ def main():
             export_animations=True,
             export_extras=True,
             export_apply=True,
+            export_image_format="WEBP",
+            export_image_quality=85,
+            export_draco_mesh_compression_enable=True,
+            export_draco_mesh_compression_level=6,
+            export_draco_position_quantization=14,
+            export_draco_normal_quantization=10,
+            export_draco_texcoord_quantization=12,
         )
 
     size_mb = os.path.getsize(EXPORT_GLB_PATH) / (1024 * 1024)
