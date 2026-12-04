@@ -89,6 +89,7 @@ canvas {
 /* ---------- Prima schermata (Hero) ---------- */
 .hero {
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1524,6 +1525,21 @@ canvas {
    Adattamento mobile (≤640px) — posizionato a fine file per garantire la sovrascrittura delle regole base con stessa priorità
    ================================================================== */
 @media (max-width: 640px) {
+  /* iOS Safari / Chrome: 100svh corrisponde all'altezza realmente visibile (escluse barra indirizzi e barra inferiore),
+     così titolo, descrizione completa e indicatore SCROLL rientrano al 100% nello schermo a scroll=0 senza dover scorrere */
+  .hero {
+    min-height: 100svh;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .scroll-cue {
+    margin-top: 12px;
+    gap: 6px;
+  }
+
+  .scroll-cue-track {
+    height: 20px;
+  }
 
   /* 3) Leggibilità testo timeline: ogni voce del curriculum poggia su una card scura semitrasparente arrotondata (tl-body),
         chiaramente separata dallo sfondo 3D luminoso e complesso; il titolo è fuori dalla card, con un bordo scuro di 1px aderente ai caratteri. */
