@@ -315,20 +315,54 @@ function Man2({
   // Non cambia la camera attiva (evita che il CoC post-processing mantenga in cache near/far della vecchia camera sfocando tutto).
   // Copia invece ogni frame la trasformazione mondo + fov della camera glb sulla camera predefinita.
 
-  // Input mouse a livello window (smouse è il valore smorzato)
+  // Input mouse e touch a livello window (smouse è il valore smorzato)
   const mouse = useRef({ x: 0, y: 0 })
   const smouse = useRef({ x: 0, y: 0 })
+  // Su mobile/touch: traccia se l'utente sta toccando (o ha toccato di recente) per attivare l'inseguimento occhi
+  const pointerActive = useRef(false)
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1
-      mouse.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
+    let resetTimer: ReturnType<typeof setTimeout> | null = null
+    const setFromClient = (clientX: number, clientY: number) => {
+      mouse.current.x = (clientX / window.innerWidth) * 2 - 1
+      mouse.current.y = -((clientY / window.innerHeight) * 2 - 1)
+      pointerActive.current = true
     }
-    window.addEventListener('mousemove', onMove)
-    return () => window.removeEventListener('mousemove', onMove)
+    const onMouseMove = (e: MouseEvent) => {
+      setFromClient(e.clientX, e.clientY)
+    }
+    const onTouch = (e: TouchEvent) => {
+      if (e.touches.length === 0) return
+      if (resetTimer) {
+        clearTimeout(resetTimer)
+        resetTimer = null
+      }
+      setFromClient(e.touches[0].clientX, e.touches[0].clientY)
+    }
+    const onTouchEnd = () => {
+      // Dopo il rilascio del dito, riporta dolcemente lo sguardo in posizione neutra
+      if (resetTimer) clearTimeout(resetTimer)
+      resetTimer = setTimeout(() => {
+        pointerActive.current = false
+        mouse.current.x = 0
+        mouse.current.y = 0
+      }, 1200)
+    }
+    window.addEventListener('mousemove', onMouseMove)
+    window.addEventListener('touchstart', onTouch, { passive: true })
+    window.addEventListener('touchmove', onTouch, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    return () => {
+      if (resetTimer) clearTimeout(resetTimer)
+      window.removeEventListener('mousemove', onMouseMove)
+      window.removeEventListener('touchstart', onTouch)
+      window.removeEventListener('touchmove', onTouch)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchEnd)
+    }
   }, [])
 
-  // Mobile / touch (nessun mouse da seguire): disattiva inseguimento occhi, gli occhi mantengono l'orientamento predefinito.
-  // Rilevamento = puntatore touch o viewport stretto (≤640px, coerente con il breakpoint mobile).
+  // Rilevamento mobile / touch (usato per pullback camera e shift timeline su schermi stretti ≤640px).
   const isMobile = useRef(
     typeof window !== 'undefined' &&
     (window.matchMedia?.('(pointer: coarse)').matches === true ||
@@ -522,8 +556,15 @@ function Man2({
       }
     }
 
-    // 4) Inseguimento occhi (usa la camera attiva per la proiezione su schermo); saltato su mobile / touch
-    if (!eye.enabled || eyes.length === 0 || isMobile.current) return
+    // 4) Inseguimento occhi (usa la camera attiva per la proiezione su schermo); attivo sia su mouse che su touch mobile
+    if (!eye.enabled || eyes.length === 0) return
+    if (isMobile.current && !pointerActive.current) {
+      // Nessun tocco attivo su mobile: riporta dolcemente gli occhi allo sguardo neutro frontale
+      for (const e of eyes) {
+        e.obj.quaternion.slerp(e.base, 0.08)
+      }
+      return
+    }
     const sx = eye.invertX ? -1 : 1
     const sy = eye.invertY ? -1 : 1
 
