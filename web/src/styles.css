@@ -42,7 +42,8 @@ canvas {
   position: fixed;
   inset: 0;
   z-index: 0;
-  pointer-events: none; /* Pass-through degli eventi, scorrimento e parallasse non interferiscono */
+  pointer-events: none;
+  /* Pass-through degli eventi, scorrimento e parallasse non interferiscono */
 }
 
 .scene-bg canvas {
@@ -57,12 +58,10 @@ canvas {
   pointer-events: none;
   /* Oscura solo il lato destro (dove si trova la timeline), sfumando dolcemente verso sinistra.
      In combinazione con il limite framer 0.4: bordo sinistro timeline alpha≈0.75(→0.3), destro 1.0(→0.4) */
-  background: linear-gradient(
-    to right,
-    rgba(10, 14, 22, 0) 20%,
-    rgba(10, 14, 22, 0.75) 58%,
-    rgba(10, 14, 22, 1) 92%
-  );
+  background: linear-gradient(to right,
+      rgba(10, 14, 22, 0) 20%,
+      rgba(10, 14, 22, 0.75) 58%,
+      rgba(10, 14, 22, 1) 92%);
 }
 
 .content {
@@ -155,12 +154,15 @@ canvas {
     transform: translateY(-10px);
     opacity: 0;
   }
+
   25% {
     opacity: 1;
   }
+
   75% {
     opacity: 1;
   }
+
   100% {
     transform: translateY(44px);
     opacity: 0;
@@ -168,10 +170,12 @@ canvas {
 }
 
 @keyframes cueLabelPulse {
+
   0%,
   100% {
     opacity: 0.6;
   }
+
   50% {
     opacity: 1;
   }
@@ -201,21 +205,25 @@ canvas {
   line-height: 1;
   color: rgba(244, 241, 234, 0.32);
 }
+
 .hero-mark.tl {
   top: var(--m);
   left: var(--m);
   transform: translate(-50%, -50%);
 }
+
 .hero-mark.tr {
   top: var(--m);
   right: var(--m);
   transform: translate(50%, -50%);
 }
+
 .hero-mark.bl {
   bottom: var(--m);
   left: var(--m);
   transform: translate(-50%, 50%);
 }
+
 .hero-mark.br {
   bottom: var(--m);
   right: var(--m);
@@ -231,25 +239,30 @@ canvas {
   line-height: 1.6;
   color: rgba(244, 241, 234, 0.46);
 }
+
 .hero-meta .hm-name {
   display: block;
   text-transform: none;
   letter-spacing: 0.12em;
   color: rgba(244, 241, 234, 0.7);
 }
+
 .hm-tl {
   top: calc(var(--m) + 16px);
   left: calc(var(--m) + 20px);
 }
+
 .hm-tr {
   top: calc(var(--m) + 16px);
   right: calc(var(--m) + 20px);
   text-align: right;
 }
+
 .hm-bl {
   bottom: calc(var(--m) + 16px);
   left: calc(var(--m) + 20px);
 }
+
 .hm-right {
   top: 50%;
   right: calc(var(--m) + 7px);
@@ -271,6 +284,7 @@ canvas {
   pointer-events: none;
   padding: 0 24px;
 }
+
 /* Animazione d'ingresso sul livello interno: fill:both blocca solo l'opacity interna, senza influenzare l'opacity dello scorrimento esterno */
 .about-intro {
   animation: fadeDown 1.8s ease both;
@@ -288,11 +302,11 @@ canvas {
 
 .about-body {
   margin: 0.5em auto 0;
-  max-width: min(660px, 88vw);
+  max-width: min(740px, 88vw);
   font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', 'Microsoft YaHei', serif;
   font-weight: 500;
-  font-size: clamp(8px, 1.05vw, 16px);
-  line-height: 1.2;
+  font-size: clamp(18px, 1.50vw, 24px);
+  line-height: 1.35;
   color: var(--ink);
 }
 
@@ -683,6 +697,7 @@ canvas {
   cursor: pointer;
   transition: background 0.2s;
 }
+
 .detail .close:hover {
   background: rgba(255, 255, 255, 0.08);
 }
@@ -701,6 +716,7 @@ canvas {
   font-weight: 800;
   margin-bottom: 6px;
 }
+
 .detail .domain-sub {
   color: var(--muted);
   font-size: 13px;
@@ -721,20 +737,24 @@ canvas {
   transition: border-color 0.2s, transform 0.2s, background 0.2s;
   cursor: default;
 }
+
 .work:hover {
   background: rgba(255, 255, 255, 0.04);
   transform: translateX(-4px);
 }
+
 .work .work-top {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
 }
+
 .work .name {
   font-size: 16px;
   font-weight: 600;
 }
+
 .work .tag {
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -745,6 +765,7 @@ canvas {
   padding: 3px 9px;
   white-space: nowrap;
 }
+
 .work .desc {
   margin-top: 8px;
   font-size: 13px;
@@ -757,6 +778,7 @@ canvas {
   padding-top: 22px;
   border-top: 1px solid var(--line);
 }
+
 .detail .awards .label {
   font-size: 11px;
   letter-spacing: 0.2em;
@@ -764,11 +786,13 @@ canvas {
   color: var(--muted);
   margin-bottom: 12px;
 }
+
 .detail .awards .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
+
 .detail .awards .chip {
   font-size: 12px;
   padding: 5px 12px;
@@ -809,6 +833,7 @@ canvas {
     opacity: 0;
     transform: translateY(-16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -816,10 +841,12 @@ canvas {
 }
 
 @keyframes fadePulse {
+
   0%,
   100% {
     opacity: 0.4;
   }
+
   50% {
     opacity: 0.85;
   }
@@ -886,6 +913,7 @@ canvas {
   color: var(--ink);
   text-align: left;
 }
+
 .wk-card:last-child {
   border-right: 1px solid var(--line);
 }
@@ -903,12 +931,14 @@ canvas {
   border: 1px solid var(--line);
   background: #1d2124;
 }
+
 .wk-card-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
+
 .wk-card-cover-ph {
   position: absolute;
   inset: 0;
@@ -916,6 +946,7 @@ canvas {
   place-items: center;
   background: radial-gradient(120% 120% at 30% 25%, rgba(48, 55, 60, 0.5), rgba(29, 33, 36, 0.98));
 }
+
 .wk-card-cover-no {
   font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', serif;
   font-size: clamp(40px, 7vw, 88px);
@@ -927,6 +958,7 @@ canvas {
 .wk-card-head {
   flex: none;
 }
+
 .wk-card-no {
   display: block;
   font-family: 'Helvetica Neue', system-ui, sans-serif;
@@ -944,6 +976,7 @@ canvas {
   letter-spacing: 0.01em;
   color: var(--ink);
 }
+
 .wk-card-tagline {
   display: block;
   margin-top: 0.7em;
@@ -986,6 +1019,7 @@ canvas {
   z-index: 2;
   pointer-events: none;
 }
+
 .wk-progress-fill {
   width: 100%;
   height: 100%;
@@ -1015,6 +1049,7 @@ canvas {
 .wk-line {
   border-bottom: 1px solid rgba(244, 241, 234, 0.09);
 }
+
 .wk-line:last-child {
   border-bottom: none;
 }
@@ -1035,6 +1070,7 @@ canvas {
   cursor: pointer;
   transition: padding-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .wk-line-btn:hover,
 .wk-line-btn:focus-visible {
   padding-left: 10px;
@@ -1049,6 +1085,7 @@ canvas {
   color: rgba(244, 241, 234, 0.9);
   transition: color 0.2s ease;
 }
+
 .wk-line-btn:hover .wk-line-name,
 .wk-line-btn:focus-visible .wk-line-name {
   color: #ffd9b3;
@@ -1065,6 +1102,7 @@ canvas {
   text-align: right;
   max-width: 46%;
 }
+
 .wk-line-num {
   font-size: clamp(11px, 1.15vw, 13px);
   font-weight: 500;
@@ -1072,12 +1110,14 @@ canvas {
   color: #ffd9b3;
   white-space: nowrap;
 }
+
 .wk-line-tag {
   font-size: clamp(10px, 1vw, 12px);
   letter-spacing: 0.03em;
   color: rgba(244, 241, 234, 0.5);
   white-space: nowrap;
 }
+
 .wk-line-tag::before {
   content: '·';
   margin-right: 0.6em;
@@ -1088,9 +1128,11 @@ canvas {
 .wk-sub {
   margin-top: clamp(28px, 4vh, 44px);
 }
+
 .wk-sub:first-of-type {
   margin-top: 0;
 }
+
 .wk-sub-head {
   font-size: 12px;
   letter-spacing: 0.2em;
@@ -1108,11 +1150,13 @@ canvas {
   flex-direction: column;
   gap: 10px;
 }
+
 .wk-foot-line {
   font-size: clamp(12px, 1.2vw, 14px);
   line-height: 1.7;
   color: var(--muted);
 }
+
 .wk-foot-label {
   display: inline-block;
   min-width: 3.2em;
@@ -1122,6 +1166,7 @@ canvas {
   font-size: 11px;
   color: rgba(244, 241, 234, 0.4);
 }
+
 .wk-foot-val.accent {
   color: #ffd9b3;
   letter-spacing: 0.04em;
@@ -1157,19 +1202,23 @@ canvas {
   scrollbar-width: thin;
   scrollbar-color: rgba(244, 241, 234, 0.16) transparent;
 }
+
 /* Attenua la scrollbar (WebKit): sottile, traccia trasparente, cursore arrotondato semitrasparente, leggermente visibile in hover */
 .wk-detail::-webkit-scrollbar {
   width: 8px;
 }
+
 .wk-detail::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .wk-detail::-webkit-scrollbar-thumb {
   background: rgba(244, 241, 234, 0.14);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
+
 .wk-detail::-webkit-scrollbar-thumb:hover {
   background: rgba(244, 241, 234, 0.28);
   background-clip: padding-box;
@@ -1192,6 +1241,7 @@ canvas {
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
+
 .wk-detail-close:hover {
   background: rgba(20, 26, 38, 0.8);
   border-color: rgba(244, 241, 234, 0.3);
@@ -1204,18 +1254,21 @@ canvas {
   height: clamp(180px, 42vh, 460px);
   background: #1d2124;
 }
+
 .wk-detail-banner img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
+
 .wk-detail-banner.is-ph {
   display: grid;
   place-items: center;
   padding: 6vh 8vw;
   background: radial-gradient(120% 120% at 30% 20%, rgba(48, 55, 60, 0.5), rgba(29, 33, 36, 0.98));
 }
+
 .wk-detail-ph-text {
   font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', serif;
   font-size: clamp(28px, 5vw, 72px);
@@ -1232,29 +1285,34 @@ canvas {
   margin: 0 auto;
   padding: clamp(28px, 5vh, 56px) clamp(24px, 5vw, 56px) clamp(40px, 8vh, 88px);
 }
+
 .wk-detail-head {
   padding-bottom: clamp(20px, 3vh, 30px);
   margin-bottom: clamp(24px, 4vh, 40px);
   border-bottom: 1px solid var(--line);
 }
+
 .wk-detail-title {
   font-size: clamp(24px, 3.4vw, 42px);
   font-weight: 600;
   line-height: 1.08;
   color: var(--ink);
 }
+
 .wk-detail-sub {
   margin-top: 0.7em;
   font-size: clamp(12px, 1.2vw, 14px);
   letter-spacing: 0.08em;
   color: var(--muted);
 }
+
 .wk-detail-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 1.1em;
 }
+
 .wk-badge {
   font-size: clamp(11px, 1.1vw, 12px);
   letter-spacing: 0.04em;
@@ -1265,6 +1323,7 @@ canvas {
   background: rgba(244, 241, 234, 0.05);
   border: 1px solid var(--line);
 }
+
 .wk-detail-desc {
   font-size: clamp(14px, 1.4vw, 16px);
   line-height: 1.8;
@@ -1277,40 +1336,49 @@ canvas {
   line-height: 1.8;
   color: rgba(244, 241, 234, 0.82);
 }
-.wk-md > :first-child {
+
+.wk-md> :first-child {
   margin-top: 0;
 }
+
 .wk-md h2 {
   margin: 1.8em 0 0.7em;
   font-size: clamp(18px, 2.2vw, 24px);
   font-weight: 600;
   color: var(--ink);
 }
+
 .wk-md h3 {
   margin: 1.5em 0 0.6em;
   font-size: clamp(16px, 1.9vw, 20px);
   font-weight: 600;
   color: var(--ink);
 }
+
 .wk-md p {
   margin: 0 0 1.1em;
 }
+
 .wk-md a {
   color: #ffd9b3;
   text-decoration: none;
   border-bottom: 1px solid rgba(255, 217, 179, 0.4);
 }
+
 .wk-md a:hover {
   border-bottom-color: #ffd9b3;
 }
+
 .wk-md ul,
 .wk-md ol {
   margin: 0 0 1.1em;
   padding-left: 1.3em;
 }
+
 .wk-md li {
   margin: 0.4em 0;
 }
+
 .wk-md img,
 .wk-md video {
   display: block;
@@ -1320,17 +1388,20 @@ canvas {
   border-radius: 12px;
   border: 1px solid var(--line);
 }
+
 .wk-md blockquote {
   margin: 1.4em 0;
   padding: 0.2em 0 0.2em 1.1em;
   border-left: 2px solid rgba(255, 217, 179, 0.5);
   color: var(--muted);
 }
+
 .wk-md hr {
   margin: 2em 0;
   border: none;
   border-top: 1px solid var(--line);
 }
+
 .wk-md code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9em;
@@ -1355,6 +1426,7 @@ canvas {
   white-space: nowrap;
   transition: background 0.2s ease, gap 0.2s ease;
 }
+
 .wk-detail-link:hover {
   background: rgba(255, 217, 179, 0.1);
   gap: 0.9em;
@@ -1369,26 +1441,27 @@ canvas {
   margin: 1.6em 0;
   border-radius: 12px;
   border: 1px dashed var(--line);
-  background: repeating-linear-gradient(
-    45deg,
-    rgba(244, 241, 234, 0.03),
-    rgba(244, 241, 234, 0.03) 10px,
-    rgba(244, 241, 234, 0.05) 10px,
-    rgba(244, 241, 234, 0.05) 20px
-  );
+  background: repeating-linear-gradient(45deg,
+      rgba(244, 241, 234, 0.03),
+      rgba(244, 241, 234, 0.03) 10px,
+      rgba(244, 241, 234, 0.05) 10px,
+      rgba(244, 241, 234, 0.05) 20px);
 }
+
 .wk-detail-ph-img-label {
   font-size: clamp(12px, 1.2vw, 14px);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(244, 241, 234, 0.32);
 }
+
 .wk-detail-link.is-ph {
   color: rgba(244, 241, 234, 0.4);
   border-color: var(--line);
   border-style: dashed;
   cursor: default;
 }
+
 .wk-detail-link.is-ph:hover {
   background: none;
   gap: 0.6em;
@@ -1451,6 +1524,7 @@ canvas {
    Adattamento mobile (≤640px) — posizionato a fine file per garantire la sovrascrittura delle regole base con stessa priorità
    ================================================================== */
 @media (max-width: 640px) {
+
   /* 3) Leggibilità testo timeline: ogni voce del curriculum poggia su una card scura semitrasparente arrotondata (tl-body),
         chiaramente separata dallo sfondo 3D luminoso e complesso; il titolo è fuori dalla card, con un bordo scuro di 1px aderente ai caratteri. */
   .tl-body {
@@ -1458,6 +1532,7 @@ canvas {
     border-radius: 16px;
     padding: 20px 22px;
   }
+
   .resume-title {
     text-shadow: 0 0 1px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.6);
   }
@@ -1469,34 +1544,43 @@ canvas {
 
   /* 2) Portfolio: da "pin verticale + traslazione orizzontale" a normale scorrimento impilato verticalmente */
   .wk-gallery {
-    height: auto !important; /* Sovrascrive calc(100vh + range) inline */
+    height: auto !important;
+    /* Sovrascrive calc(100vh + range) inline */
   }
+
   .wk-gallery-sticky {
     position: static;
     height: auto;
     overflow: visible;
     display: block;
   }
+
   .wk-track {
     flex-direction: column;
     height: auto;
-    padding-left: 0; /* Rimuove lo spazio di un'intera schermata fuori dal bordo destro */
-    transform: none !important; /* Sovrascrive translateX di framer-motion */
+    padding-left: 0;
+    /* Rimuove lo spazio di un'intera schermata fuori dal bordo destro */
+    transform: none !important;
+    /* Sovrascrive translateX di framer-motion */
   }
+
   .wk-card {
     width: 100%;
     height: auto;
     border-left: none;
     border-top: 1px solid var(--line);
   }
+
   .wk-card:last-child {
     border-right: none;
   }
+
   /* In verticale la barra di avanzamento orizzontale / suggerimenti non hanno senso */
   .wk-progress,
   .wk-hint {
     display: none;
   }
+
   /* Titolo galleria da absolute a flusso normale, evita sovrapposizione sulla prima card; più grande e visibile su schermi stretti,
      spazio inferiore per distanziarlo dalla prima card */
   .wk-gallery-title {
@@ -1511,6 +1595,7 @@ canvas {
     align-items: flex-start;
     gap: 5px;
   }
+
   .wk-line-meta {
     max-width: 100%;
     justify-content: flex-start;
@@ -1521,12 +1606,15 @@ canvas {
   .wk-card-title {
     font-size: clamp(27px, 7.4vw, 36px);
   }
+
   .wk-line-name {
     font-size: 15.5px;
   }
+
   .wk-line-num {
     font-size: 12.5px;
   }
+
   .wk-line-tag {
     font-size: 11.5px;
   }

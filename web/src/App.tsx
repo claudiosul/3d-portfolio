@@ -39,26 +39,23 @@ const COPY = {
 
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY[lang]
-  const aboutRef = useRef(null)
-  // Punto d'inizio anticipato: inizia quando la cima di about è al 60% del viewport (offset[0] progresso 0), arriva in cima a progresso 1
-  const { scrollYProgress } = useScroll({
-    target: aboutRef,
-    offset: ['start 0.6', 'start start'],
-  })
-  // L'opacità scende a 0 quando la cima di about sale a circa 30vh: inizio 60%→a progresso p la cima è a 0.6×(1−p),
-  // ponendo =0.3 si ottiene p=0.5, quindi intervallo opacity [0, 0.5]
-  const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
+  // Usa scrollY globale invece dell'offset sulla cima di .about: così a pagina ferma (scrollY = 0)
+  // titolo e descrizione restano sempre nitidi (blur 0, opacity 1) indipendentemente dall'altezza del font.
+  const { scrollY } = useScroll()
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const fadeEnd = Math.round(vh * 0.34)
+  const moveEnd = Math.round(vh * 0.65)
+  const blur = useTransform(scrollY, [0, fadeEnd], ['blur(0px)', 'blur(16px)'])
+  const opacity = useTransform(scrollY, [0, fadeEnd], [1, 0])
   // Parallasse: il titolo sale più velocemente e il letter-spacing si allarga allo scorrimento; il corpo sale più lentamente
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
-  const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
-  const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
+  const titleY = useTransform(scrollY, [0, moveEnd], [0, -96])
+  const bodyY = useTransform(scrollY, [0, moveEnd], [0, -52])
+  const titleSpacing = useTransform(scrollY, [0, moveEnd], ['0.01em', '0.42em'])
   return (
     <section className="hero">
       <motion.div
         className="about"
         lang={lang}
-        ref={aboutRef}
         style={{ filter: blur, opacity }}
       >
         {/* Animazione d'ingresso sul livello interno per evitare che il suo fill blocchi l'opacity dello scorrimento esterno */}
