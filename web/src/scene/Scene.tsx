@@ -135,13 +135,13 @@ function Man2({
 
   const eye = {
     enabled: true,
-    gain: 3,
-    maxYaw: 15,
-    maxPitch: 8,
+    gain: 1.8,
+    maxYaw: 30,       // limite massimo orizzontale naturale (gradi)
+    maxPitch: 11,     // limite massimo verticale naturale (gradi)
     invertX: false,
     invertY: false,
-    smooth: 0.44,
-    crossEye: 45,
+    smooth: 0.35,
+    crossEye: 20,     // leggera convergenza naturale vicino al naso (non strabismo estremo)
     crossRadius: 0.25,
   }
 
@@ -580,15 +580,18 @@ function Man2({
 
     const mx = mouse.current.x - ax
     const my = mouse.current.y - ay
-    const yawBase = sx * mx * THREE.MathUtils.degToRad(eye.maxYaw) * eye.gain
-    const pitch = sy * -my * THREE.MathUtils.degToRad(eye.maxPitch) * eye.gain
+    const maxYawRad = THREE.MathUtils.degToRad(eye.maxYaw)
+    const maxPitchRad = THREE.MathUtils.degToRad(eye.maxPitch)
+    // tanh garantisce una saturazione morbida entro ±maxYaw / ±maxPitch anche quando gli occhi sono vicini al bordo schermo
+    const yawBase = sx * Math.tanh(mx * eye.gain) * maxYawRad
+    const pitch = THREE.MathUtils.clamp(sy * Math.tanh(-my * eye.gain) * maxPitchRad, -maxPitchRad, maxPitchRad)
 
     const dist = Math.hypot(mx, my)
     const convWeight = THREE.MathUtils.clamp(1 - dist / eye.crossRadius, 0, 1)
     const convRad = THREE.MathUtils.degToRad(eye.crossEye) * convWeight
 
     for (const e of eyes) {
-      const yaw = yawBase - e.sx * convRad
+      const yaw = THREE.MathUtils.clamp(yawBase - e.sx * convRad, -maxYawRad, maxYawRad)
       tmpEuler.current.set(pitch, yaw, 0)
       tmpQuat.current.setFromEuler(tmpEuler.current)
       desiredQuat.current.copy(tmpQuat.current).multiply(e.base)
